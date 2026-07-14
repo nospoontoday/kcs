@@ -1,12 +1,13 @@
 #include "core/ChargingStationManager.h"
 #include "config/Config.h"
 #include "config/Pins.h"
+#include "drivers/PowerDriver.h"
 #include <Arduino.h>
 
 static ChargingStation stations[NUM_STATIONS] = {
-    {0, LED_STATION_1_PIN, -1, 0, AVAILABLE, 0},
-    {1, LED_STATION_2_PIN, -1, 0, AVAILABLE, 0},
-    {2, LED_STATION_3_PIN, -1, 0, AVAILABLE, 0}
+    {0, LED_STATION_1_PIN, MOSFET_STATION_1_PIN, 0, AVAILABLE, 0, false},
+    {1, LED_STATION_2_PIN, MOSFET_STATION_2_PIN, 0, AVAILABLE, 0, false},
+    {2, LED_STATION_3_PIN, MOSFET_STATION_3_PIN, 0, AVAILABLE, 0, false}
 };
 
 static int selectedStation = -1;
@@ -121,8 +122,24 @@ void initializeStations() {
         stations[i].remainingSeconds = 0;
         stations[i].state = AVAILABLE;
         stations[i].stateEnteredAt = 0;
+        stations[i].powerEnabled = false;
+        PowerDriver::begin(stations[i].mosfetPin);
     }
     selectedStation = -1;
+}
+
+void enablePort(int stationIndex) {
+    stations[stationIndex].powerEnabled = true;
+    PowerDriver::enable(stations[stationIndex].mosfetPin);
+}
+
+void disablePort(int stationIndex) {
+    stations[stationIndex].powerEnabled = false;
+    PowerDriver::disable(stations[stationIndex].mosfetPin);
+}
+
+bool isEnabled(int stationIndex) {
+    return stations[stationIndex].powerEnabled;
 }
 
 void updateStations(unsigned long) {

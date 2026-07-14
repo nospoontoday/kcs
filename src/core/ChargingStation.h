@@ -16,4 +16,5 @@ struct ChargingStation {
     int remainingSeconds;
     StationState state;
     unsigned long stateEnteredAt;
+    bool powerEnabled;
 };

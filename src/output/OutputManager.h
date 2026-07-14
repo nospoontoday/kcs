@@ -2,6 +2,7 @@
 
 #include <Arduino.h>
 #include "output/LedController.h"
+#include "core/ChargingStationManager.h"
 
 class OutputManager {
 public:

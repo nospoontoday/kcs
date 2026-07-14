@@ -20,4 +20,8 @@ int          getStationLedPin(int stationIndex);
 
 void initializeStations();
 
+void enablePort(int stationIndex);
+void disablePort(int stationIndex);
+bool isEnabled(int stationIndex);
+
 void updateStations(unsigned long currentMillis);

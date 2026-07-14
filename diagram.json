@@ -62,6 +62,48 @@
       "top": 157.55,
       "left": 105.6,
       "attrs": { "value": "200" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "mr1",
+      "top": 195,
+      "left": 270,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "mosfet_led1",
+      "top": 195,
+      "left": 340,
+      "attrs": { "color": "white", "flip": "1" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "mr2",
+      "top": 147,
+      "left": 270,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "mosfet_led2",
+      "top": 147,
+      "left": 340,
+      "attrs": { "color": "white", "flip": "1" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "mr3",
+      "top": 99,
+      "left": 270,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "mosfet_led3",
+      "top": 99,
+      "left": 340,
+      "attrs": { "color": "white", "flip": "1" }
     }
   ],
   "connections": [
@@ -80,7 +122,16 @@
     [ "esp:GND.1", "bb1:25t.a", "black", [ "h-28.65", "v76.8", "h144", "v0", "h57.6" ] ],
     [ "led1:C", "bb1:25t.b", "green", [ "v0" ] ],
     [ "led2:C", "bb1:25t.c", "green", [ "v0", "h9.2", "v96" ] ],
-    [ "led3:C", "bb1:25t.d", "green", [ "v0", "h18.8", "v144" ] ]
+    [ "led3:C", "bb1:25t.d", "green", [ "v0", "h18.8", "v144" ] ],
+    [ "esp:12", "mr1:1", "green", [ "v0" ] ],
+    [ "mr1:2", "mosfet_led1:A", "green", [ "v0" ] ],
+    [ "mosfet_led1:C", "bb1:25t.e", "green", [ "v0", "h28.4", "v192" ] ],
+    [ "esp:13", "mr2:1", "green", [ "v0" ] ],
+    [ "mr2:2", "mosfet_led2:A", "green", [ "v0" ] ],
+    [ "mosfet_led2:C", "bb1:25t.e", "green", [ "v0", "h38", "v240" ] ],
+    [ "esp:14", "mr3:1", "green", [ "v0" ] ],
+    [ "mr3:2", "mosfet_led3:A", "green", [ "v0" ] ],
+    [ "mosfet_led3:C", "bb1:25t.e", "green", [ "v0", "h47.6", "v288" ] ]
   ],
   "dependencies": {}
 }
