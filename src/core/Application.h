@@ -6,6 +6,7 @@
 #include "drivers/CoinDriver.h"
 #include "comm/CommunicationManager.h"
 #include "output/OutputManager.h"
+#include "scheduler/TaskScheduler.h"
 
 class Application {
 public:
@@ -14,10 +15,13 @@ public:
     void update();
 
 private:
+    void processCoinPayments();
+
     EventBus            eventBus;
     Timer               timer;
     ButtonManager       buttonManager;
     CoinDriver          coinAcceptor;
     CommunicationManager commManager;
     OutputManager       outputManager;
+    TaskScheduler       scheduler;
 };

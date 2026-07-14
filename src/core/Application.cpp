@@ -1,5 +1,6 @@
 #include "core/Application.h"
 #include "config/HardwareConfig.h"
+#include "config/TimingConfig.h"
 #include "config/FeatureConfig.h"
 #include "core/ChargingStationManager.h"
 #include "core/Events.h"
@@ -27,17 +28,51 @@ void Application::begin() {
 
     coinAcceptor.begin();
     commManager.begin();
+
+    scheduler.add([this]() {
+        buttonManager.update(Hal::millis());
+    }, 5);
+
+    scheduler.add([this]() {
+        coinAcceptor.update(Hal::millis());
+    }, 5);
+
+    scheduler.add([this]() {
+        timer.update(Hal::millis(),
+            buttonManager.getLastEvent() != EventType::NONE);
+    }, TICK_INTERVAL_MS);
+
+    scheduler.add([this]() {
+        processCoinPayments();
+    }, 5);
+
+    scheduler.add([this]() {
+        updateStations(Hal::millis());
+    }, TICK_INTERVAL_MS);
+
+    scheduler.add([this]() {
+        updateHourglasses(Hal::millis());
+    }, TICK_INTERVAL_MS);
+
+    scheduler.add([this]() {
+        updateFaults(Hal::millis());
+    }, TICK_INTERVAL_MS);
+
+    scheduler.add([this]() {
+        commManager.update(Hal::millis());
+    }, 100);
+
+    scheduler.add([this]() {
+        outputManager.update(Hal::millis(),
+            getStations(), NUM_STATIONS, getSelectedStation());
+    }, 20);
 }
 
 void Application::update() {
-    unsigned long now = Hal::millis();
+    scheduler.run();
+}
 
-    buttonManager.update(now);
-    bool hasActivity = (buttonManager.getLastEvent() != EventType::NONE);
-
-    timer.update(now, hasActivity);
-    coinAcceptor.update(now);
-
+void Application::processCoinPayments() {
     if (coinAcceptor.hasPayment()) {
         Payment p = coinAcceptor.getPayment();
         int station = getSelectedStation();
@@ -47,12 +82,4 @@ void Application::update() {
             processEvent(EventType::INVALID_COIN);
         }
     }
-
-    updateStations(now);
-    updateHourglasses(now);
-    updateFaults(now);
-
-    commManager.update(now);
-
-    outputManager.update(now, getStations(), NUM_STATIONS, getSelectedStation());
 }

@@ -7,6 +7,7 @@ constexpr int NUM_STATIONS          = 3;
 constexpr int MAX_HOURGLASSES       = 8;
 constexpr int MAX_FAULTS            = 16;
 constexpr int MAX_EVENT_SUBSCRIPTIONS = 16;
+constexpr int MAX_SCHEDULED_TASKS   = 16;
 
 // ============================================================================
 // CHARGING BEHAVIOR

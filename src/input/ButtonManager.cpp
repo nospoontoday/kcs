@@ -4,8 +4,6 @@ ButtonManager::ButtonManager(int cyclePin, int timerPin)
     : btnCycle(cyclePin), btnTimer(timerPin), lastEvent(EventType::NONE) {}
 
 void ButtonManager::update(unsigned long currentMillis) {
-    lastEvent = EventType::NONE;
-
     if (btnCycle.isPressed(currentMillis)) {
         lastEvent = EventType::BUTTON_CYCLE_PRESSED;
         processEvent(lastEvent);
@@ -17,6 +15,8 @@ void ButtonManager::update(unsigned long currentMillis) {
     }
 }
 
-EventType ButtonManager::getLastEvent() const {
-    return lastEvent;
+EventType ButtonManager::getLastEvent() {
+    EventType e = lastEvent;
+    lastEvent = EventType::NONE;
+    return e;
 }

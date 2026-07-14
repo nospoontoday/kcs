@@ -7,7 +7,7 @@ class ButtonManager {
 public:
     ButtonManager(int cyclePin, int timerPin);
     void update(unsigned long currentMillis);
-    EventType getLastEvent() const;
+    EventType getLastEvent();
 
 private:
     Button btnCycle;
