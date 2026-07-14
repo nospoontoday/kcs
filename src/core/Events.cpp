@@ -18,7 +18,7 @@ void processEvent(EventType event) {
             // Reserved for future charging hardware integration.
             break;
 
-        case EventType::PORT_FINISHED:
+        case EventType::STATION_FINISHED:
             // Reserved for future charging hardware integration.
             break;
 

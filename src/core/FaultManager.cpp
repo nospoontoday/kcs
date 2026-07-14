@@ -6,17 +6,17 @@ static constexpr int MAX_FAULTS = 16;
 static FaultRecord faults[MAX_FAULTS];
 static int faultCount = 0;
 
-static FaultRecord* findFault(FaultCode code, int portIndex) {
+static FaultRecord* findFault(FaultCode code, int stationIndex) {
     for (int i = 0; i < faultCount; ++i) {
-        if (faults[i].code == code && faults[i].portIndex == portIndex) {
+        if (faults[i].code == code && faults[i].stationIndex == stationIndex) {
             return &faults[i];
         }
     }
     return nullptr;
 }
 
-void reportFault(FaultCode code, int portIndex) {
-    FaultRecord* existing = findFault(code, portIndex);
+void reportFault(FaultCode code, int stationIndex) {
+    FaultRecord* existing = findFault(code, stationIndex);
     if (existing) {
         existing->timestamp = millis();
         existing->active = true;
@@ -30,39 +30,39 @@ void reportFault(FaultCode code, int portIndex) {
 
     FaultRecord& rec = faults[faultCount++];
     rec.code = code;
-    rec.portIndex = portIndex;
+    rec.stationIndex = stationIndex;
     rec.timestamp = millis();
     rec.active = true;
 
     Serial.print("[Fault] Reported: code=");
     Serial.print(static_cast<int>(code));
-    Serial.print(" port=");
-    Serial.println(portIndex);
+    Serial.print(" station=");
+    Serial.println(stationIndex);
 }
 
-void clearFault(FaultCode code, int portIndex) {
-    FaultRecord* rec = findFault(code, portIndex);
+void clearFault(FaultCode code, int stationIndex) {
+    FaultRecord* rec = findFault(code, stationIndex);
     if (rec) {
         rec->active = false;
     }
 }
 
-void clearAllFaults(int portIndex) {
+void clearAllFaults(int stationIndex) {
     for (int i = 0; i < faultCount; ++i) {
-        if (portIndex == -1 || faults[i].portIndex == portIndex) {
+        if (stationIndex == -1 || faults[i].stationIndex == stationIndex) {
             faults[i].active = false;
         }
     }
 }
 
-bool hasFault(FaultCode code, int portIndex) {
-    FaultRecord* rec = findFault(code, portIndex);
+bool hasFault(FaultCode code, int stationIndex) {
+    FaultRecord* rec = findFault(code, stationIndex);
     return rec && rec->active;
 }
 
-bool hasAnyFault(int portIndex) {
+bool hasAnyFault(int stationIndex) {
     for (int i = 0; i < faultCount; ++i) {
-        if (faults[i].active && (portIndex == -1 || faults[i].portIndex == portIndex)) {
+        if (faults[i].active && (stationIndex == -1 || faults[i].stationIndex == stationIndex)) {
             return true;
         }
     }
@@ -86,8 +86,8 @@ void printFaults() {
         if (faults[i].active) {
             Serial.print("  code=");
             Serial.print(static_cast<int>(faults[i].code));
-            Serial.print(" port=");
-            Serial.print(faults[i].portIndex);
+            Serial.print(" station=");
+            Serial.print(faults[i].stationIndex);
             Serial.print(" age=");
             Serial.print(millis() - faults[i].timestamp);
             Serial.println("ms");

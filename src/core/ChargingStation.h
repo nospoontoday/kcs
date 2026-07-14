@@ -1,6 +1,6 @@
 #pragma once
 
-enum PortState {
+enum StationState {
     AVAILABLE,
     SELECTED,
     WAITING_FOR_PAYMENT,
@@ -9,9 +9,12 @@ enum PortState {
     ERROR
 };
 
-struct Port {
+struct ChargingStation {
+    int id;
     int ledPin;
-    int remainingTime;
-    PortState state;
+    int mosfetPin;
+    int hourglassId;
+    int remainingSeconds;
+    StationState state;
     unsigned long stateEnteredAt;
 };

@@ -14,8 +14,8 @@ void handleMessage(const Message& msg) {
         case MessageType::ACK:
             Serial.println("[Comm] ACK received");
             break;
-        case MessageType::SELECT_PORT:
-            Serial.println("[Comm] SELECT_PORT received");
+        case MessageType::SELECT_STATION:
+            Serial.println("[Comm] SELECT_STATION received");
             break;
         case MessageType::START_TIMER:
             Serial.println("[Comm] START_TIMER received");

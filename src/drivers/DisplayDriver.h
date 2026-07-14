@@ -1,10 +1,10 @@
 #pragma once
 
 #include <Arduino.h>
-#include "core/Port.h"
+#include "core/ChargingStation.h"
 
 class DisplayDriver {
 public:
     void begin();
-    void update(const Port& port, int portIndex);
+    void update(const ChargingStation& station, int stationIndex);
 };

@@ -2,6 +2,6 @@
 
 OutputManager::OutputManager() = default;
 
-void OutputManager::updateOutputs(unsigned long currentMillis, const Port ports[], int numPorts, int selectedPort) {
-    ledController.update(currentMillis, ports, numPorts, selectedPort);
+void OutputManager::updateOutputs(unsigned long currentMillis, const ChargingStation stations[], int numStations, int selectedStation) {
+    ledController.update(currentMillis, stations, numStations, selectedStation);
 }

@@ -15,16 +15,16 @@ enum class FaultCode : uint8_t {
 
 struct FaultRecord {
     FaultCode     code;
-    int           portIndex;     // -1 for system-wide faults
+    int           stationIndex;  // -1 for system-wide faults
     unsigned long timestamp;     // millis() when reported
     bool          active;
 };
 
-void reportFault(FaultCode code, int portIndex = -1);
-void clearFault(FaultCode code, int portIndex = -1);
-void clearAllFaults(int portIndex = -1);
-bool hasFault(FaultCode code, int portIndex = -1);
-bool hasAnyFault(int portIndex = -1);
+void reportFault(FaultCode code, int stationIndex = -1);
+void clearFault(FaultCode code, int stationIndex = -1);
+void clearAllFaults(int stationIndex = -1);
+bool hasFault(FaultCode code, int stationIndex = -1);
+bool hasAnyFault(int stationIndex = -1);
 int  getActiveFaultCount();
 void printFaults();
 

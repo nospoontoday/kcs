@@ -5,6 +5,6 @@
 class MosfetDriver {
 public:
     void begin();
-    void enable(int portIndex);
-    void disable(int portIndex);
+    void enable(int stationIndex);
+    void disable(int stationIndex);
 };

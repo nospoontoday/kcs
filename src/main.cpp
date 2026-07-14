@@ -2,7 +2,7 @@
 
 #include "config/Config.h"
 #include "config/Pins.h"
-#include "core/ChargingPortManager.h"
+#include "core/ChargingStationManager.h"
 #include "core/Events.h"
 #include "core/FaultManager.h"
 #include "core/Timer.h"
@@ -37,7 +37,7 @@ void updateTimers(unsigned long currentMillis) {
         processEvent(EventType::TIMER_TICK);
     }
 
-    if (getSelectedPort() != -1 && timer.isSelectionTimedOut(currentMillis)) {
+    if (getSelectedStation() != -1 && timer.isSelectionTimedOut(currentMillis)) {
         processEvent(EventType::SELECTION_TIMEOUT);
     }
 
@@ -45,7 +45,7 @@ void updateTimers(unsigned long currentMillis) {
 }
 
 void updateOutputs(unsigned long currentMillis) {
-    outputManager.updateOutputs(currentMillis, getPorts(), NUM_PORTS, getSelectedPort());
+    outputManager.updateOutputs(currentMillis, getStations(), NUM_STATIONS, getSelectedStation());
 }
 
 void setup() {
@@ -55,10 +55,10 @@ void setup() {
     pinMode(BUTTON_CYCLE_PIN, INPUT_PULLUP);
     pinMode(BUTTON_TIMER_PIN, INPUT_PULLUP);
 
-    initializePorts();
+    initializeStations();
 
-    for (int i = 0; i < NUM_PORTS; ++i) {
-        pinMode(getPortLedPin(i), OUTPUT);
+    for (int i = 0; i < NUM_STATIONS; ++i) {
+        pinMode(getStationLedPin(i), OUTPUT);
     }
 }
 

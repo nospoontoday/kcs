@@ -1,7 +1,7 @@
 #pragma once
 
 #include <cstdint>
-#include "core/Port.h"
+#include "core/ChargingStation.h"
 
 // ============================================================================
 // PROTOCOL VERSION
@@ -22,17 +22,17 @@ constexpr DeviceId UNPAIRED_ID = 0;  // Unpaired hourglass / display
 // ============================================================================
 enum class PacketType : uint8_t {
     // Hourglass -> Cabinet -----------------------------------------------
-    PORT_STATUS    = 0x01,  // Periodic status report (state, time, battery)
-    HEARTBEAT      = 0x02,  // Keepalive request
-    FLIP_EVENT     = 0x03,  // Hourglass was flipped
-    LOW_BATTERY    = 0x04,  // Battery below threshold
-    ERROR_REPORT   = 0x05,  // Hourglass encountered an error
+    STATION_STATUS   = 0x01,  // Periodic status report (state, time, battery)
+    HEARTBEAT        = 0x02,  // Keepalive request
+    FLIP_EVENT       = 0x03,  // Hourglass was flipped
+    LOW_BATTERY      = 0x04,  // Battery below threshold
+    ERROR_REPORT     = 0x05,  // Hourglass encountered an error
 
     // Cabinet -> Hourglass ------------------------------------------------
-    HEARTBEAT_ACK  = 0x10,  // Response to heartbeat
-    START_CHARGING = 0x11,  // Begin charging session
-    STOP_CHARGING  = 0x12,  // Stop charging session
-    TIME_SYNC      = 0x13,  // Update remaining time
+    HEARTBEAT_ACK    = 0x10,  // Response to heartbeat
+    START_CHARGING   = 0x11,  // Begin charging session
+    STOP_CHARGING    = 0x12,  // Stop charging session
+    TIME_SYNC        = 0x13,  // Update remaining time
 };
 
 // ============================================================================
@@ -51,12 +51,12 @@ struct PacketHeader {
 // ============================================================================
 
 // Sent periodically by each hourglass to report its current state.
-// portIndex refers to the cabinet port the hourglass is paired with.
-struct PortStatusPacket {
-    uint8_t    portIndex;
-    PortState  state;
-    uint16_t   remainingTime;  // Seconds remaining
-    uint8_t    batteryLevel;   // 0-100 %
+// stationIndex refers to the cabinet station the hourglass is paired with.
+struct StationStatusPacket {
+    uint8_t       stationIndex;
+    StationState  state;
+    uint16_t      remainingTime;  // Seconds remaining
+    uint8_t       batteryLevel;   // 0-100 %
 };
 
 // Keepalive — hourglass requests acknowledgment with its uptime.
@@ -66,7 +66,7 @@ struct HeartbeatPacket {
 
 // Hourglass was flipped (for activity tracking / charging bonus).
 struct FlipEventPacket {
-    uint8_t portIndex;
+    uint8_t stationIndex;
     uint8_t flipCount;  // Total flips since session started
 };
 
@@ -75,9 +75,9 @@ struct LowBatteryPacket {
     uint8_t batteryLevel;  // Current level 0-100 %
 };
 
-// Hourglass encountered an error — cabinet should update port state.
+// Hourglass encountered an error — cabinet should update station state.
 struct ErrorReportPacket {
-    uint8_t portIndex;
+    uint8_t stationIndex;
     uint8_t errorCode;  // Error-specific code for diagnostics
 };
 
@@ -93,35 +93,34 @@ struct HeartbeatAckPacket {
 
 // Cabinet tells hourglass to begin charging.
 struct StartChargingPacket {
-    uint8_t  portIndex;
+    uint8_t  stationIndex;
     uint16_t durationSeconds;  // Session duration
 };
 
 // Cabinet tells hourglass to stop charging immediately.
 struct StopChargingPacket {
-    uint8_t portIndex;
+    uint8_t stationIndex;
 };
 
 // Cabinet synchronizes remaining time to hourglass.
 struct TimeSyncPacket {
-    uint8_t  portIndex;
+    uint8_t  stationIndex;
     uint16_t remainingTime;  // Updated seconds remaining
 };
 
 // ============================================================================
-// FUTURE PORT STRUCTURE (not yet implemented)
+// CHARGING STATION STRUCTURE (current)
 // ============================================================================
-// The Port struct will eventually carry paired device identifiers:
+// The ChargingStation struct carries paired device identifiers:
 //
-//   struct Port {
+//   struct ChargingStation {
+//       int          id;
 //       int          ledPin;
-//       int          remainingTime;
-//       PortState    state;
-//       DeviceId     pairedHourglassId;  // ESP-NOW peer or UNPAIRED_ID
-//       DeviceId     pairedDisplayId;    // ESP-NOW peer or UNPAIRED_ID
+//       int          mosfetPin;
+//       int          hourglassId;     // DeviceId or UNPAIRED_ID
+//       int          remainingSeconds;
+//       StationState state;
 //   };
 //
-// These replace naive index-based references with real device identity,
-// making pairing, replacement, and diagnostics straightforward.
 // MAC addresses (6 bytes each) can be stored in a separate lookup table
-// keyed by DeviceId to avoid bloating the Port struct.
+// keyed by DeviceId to avoid bloating the ChargingStation struct.

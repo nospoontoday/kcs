@@ -10,15 +10,15 @@
 // The transport layer (ESP-NOW) is abstracted away — callers work with
 // logical DeviceIds, not MAC addresses.
 enum class MessageType : uint8_t {
-    PING,         // Hourglass requests keepalive
-    ACK,          // Cabinet confirms receipt
-    SELECT_PORT,  // Cabinet tells hourglass which port it is paired to
-    START_TIMER,  // Cabinet tells hourglass to begin countdown
-    UPDATE_TIME,  // Cabinet syncs remaining time to hourglass
-    STOP_TIMER,   // Cabinet tells hourglass to halt timer
-    SLEEP,        // Cabinet tells hourglass to enter low-power mode
-    WAKE,         // Cabinet tells hourglass to wake up
-    ERROR,        // Either direction — reports a fault
+    PING,           // Hourglass requests keepalive
+    ACK,            // Cabinet confirms receipt
+    SELECT_STATION, // Cabinet tells hourglass which station it is paired to
+    START_TIMER,    // Cabinet tells hourglass to begin countdown
+    UPDATE_TIME,    // Cabinet syncs remaining time to hourglass
+    STOP_TIMER,     // Cabinet tells hourglass to halt timer
+    SLEEP,          // Cabinet tells hourglass to enter low-power mode
+    WAKE,           // Cabinet tells hourglass to wake up
+    ERROR,          // Either direction — reports a fault
 };
 
 // ============================================================================
@@ -32,9 +32,9 @@ struct Message {
     DeviceId    destinationId;  // Logical ID (not MAC address)
 
     union {
-        uint8_t  portIndex;    // SELECT_PORT, START_TIMER, STOP_TIMER, UPDATE_TIME, ERROR
-        uint16_t timeSeconds;  // START_TIMER, UPDATE_TIME
-        uint8_t  errorCode;    // ERROR
+        uint8_t  stationIndex;  // SELECT_STATION, START_TIMER, STOP_TIMER, UPDATE_TIME, ERROR
+        uint16_t timeSeconds;   // START_TIMER, UPDATE_TIME
+        uint8_t  errorCode;     // ERROR
     } payload;
 };
 

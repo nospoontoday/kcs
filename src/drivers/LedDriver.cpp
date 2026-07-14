@@ -3,5 +3,5 @@
 void LedDriver::begin() {
 }
 
-void LedDriver::update(const Port&, unsigned long) {
+void LedDriver::update(const ChargingStation&, unsigned long) {
 }

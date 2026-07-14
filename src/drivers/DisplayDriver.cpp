@@ -3,5 +3,5 @@
 void DisplayDriver::begin() {
 }
 
-void DisplayDriver::update(const Port&, int) {
+void DisplayDriver::update(const ChargingStation&, int) {
 }

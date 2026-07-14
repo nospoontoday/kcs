@@ -1,0 +1,127 @@
+#include "core/ChargingStationManager.h"
+#include "config/Config.h"
+#include "config/Pins.h"
+#include "protocol/Protocol.h"
+#include <Arduino.h>
+
+static ChargingStation stations[NUM_STATIONS] = {
+    {0, LED_STATION_1_PIN, -1, UNPAIRED_ID, 0, AVAILABLE, 0},
+    {1, LED_STATION_2_PIN, -1, UNPAIRED_ID, 0, AVAILABLE, 0},
+    {2, LED_STATION_3_PIN, -1, UNPAIRED_ID, 0, AVAILABLE, 0}
+};
+
+static int selectedStation = -1;
+
+const ChargingStation* getStations() {
+    return stations;
+}
+
+static bool isSelectableStationState(StationState state) {
+    return state == AVAILABLE || state == FINISHED || state == CHARGING;
+}
+
+static int findNextSelectableStation(int startIndex) {
+    int next = startIndex;
+    for (int i = 0; i < NUM_STATIONS; ++i) {
+        if (isSelectableStationState(stations[next].state)) {
+            return next;
+        }
+        next = (next + 1) % NUM_STATIONS;
+    }
+    return -1;
+}
+
+int selectNextAvailableStation() {
+    int startIndex = (selectedStation == -1) ? 0 : (selectedStation + 1) % NUM_STATIONS;
+    int next = findNextSelectableStation(startIndex);
+
+    if (next != -1) {
+        if (selectedStation != -1 && stations[selectedStation].state == WAITING_FOR_PAYMENT) {
+            stations[selectedStation].state = AVAILABLE;
+            stations[selectedStation].stateEnteredAt = millis();
+        }
+
+        selectedStation = next;
+        if (stations[selectedStation].state == AVAILABLE || stations[selectedStation].state == FINISHED) {
+            stations[selectedStation].state = WAITING_FOR_PAYMENT;
+            stations[selectedStation].stateEnteredAt = millis();
+        }
+    } else {
+        selectedStation = -1;
+    }
+
+    return selectedStation;
+}
+
+void clearSelection() {
+    if (selectedStation != -1 && stations[selectedStation].state == WAITING_FOR_PAYMENT) {
+        stations[selectedStation].state = AVAILABLE;
+        stations[selectedStation].stateEnteredAt = millis();
+    }
+    selectedStation = -1;
+}
+
+int getSelectedStation() {
+    return selectedStation;
+}
+
+void startCharging(int stationIndex, int seconds) {
+    stations[stationIndex].remainingSeconds += seconds;
+    stations[stationIndex].state = CHARGING;
+    stations[stationIndex].stateEnteredAt = millis();
+}
+
+void addTime(int stationIndex, int seconds) {
+    stations[stationIndex].remainingSeconds += seconds;
+}
+
+void processPayment(int stationIndex, int seconds) {
+    if (stations[stationIndex].state == WAITING_FOR_PAYMENT) {
+        stations[stationIndex].remainingSeconds += seconds;
+        stations[stationIndex].state = CHARGING;
+        stations[stationIndex].stateEnteredAt = millis();
+    }
+}
+
+void tickStations() {
+    for (int i = 0; i < NUM_STATIONS; ++i) {
+        if (stations[i].state == FINISHED) {
+            stations[i].state = AVAILABLE;
+            stations[i].stateEnteredAt = millis();
+        }
+
+        if (stations[i].state == CHARGING) {
+            if (stations[i].remainingSeconds > 0) {
+                stations[i].remainingSeconds--;
+
+                if (stations[i].remainingSeconds == 0) {
+                    stations[i].state = FINISHED;
+                    stations[i].remainingSeconds = 0;
+                    stations[i].stateEnteredAt = millis();
+                }
+            }
+        }
+    }
+}
+
+StationState getStationState(int stationIndex) {
+    return stations[stationIndex].state;
+}
+
+int getStationRemainingSeconds(int stationIndex) {
+    return stations[stationIndex].remainingSeconds;
+}
+
+int getStationLedPin(int stationIndex) {
+    return stations[stationIndex].ledPin;
+}
+
+void initializeStations() {
+    for (int i = 0; i < NUM_STATIONS; ++i) {
+        stations[i].id = i;
+        stations[i].remainingSeconds = 0;
+        stations[i].state = AVAILABLE;
+        stations[i].stateEnteredAt = 0;
+    }
+    selectedStation = -1;
+}
