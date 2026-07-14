@@ -95,7 +95,7 @@ void printFaults() {
     }
 }
 
-void checkTimeouts(unsigned long) {
+void updateFaults(unsigned long) {
     // Placeholder — will check COMM_TIMEOUT, COIN_ACCEPT_TIMEOUT,
     // HOURGLASS_OFFLINE_TIMEOUT, etc. and call reportFault() when
     // a timeout is detected.

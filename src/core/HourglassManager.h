@@ -20,3 +20,5 @@ void markOnline(uint8_t id);
 void markOffline(uint8_t id);
 void updateBatteryLevel(uint8_t id, uint8_t level);
 void updateLastSeen(uint8_t id);
+
+void updateHourglasses(unsigned long currentMillis);

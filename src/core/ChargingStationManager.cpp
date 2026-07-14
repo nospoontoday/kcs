@@ -124,3 +124,8 @@ void initializeStations() {
     }
     selectedStation = -1;
 }
+
+void updateStations(unsigned long) {
+    // Placeholder — will handle per-loop station logic
+    // (MOSFET coordination, state monitoring, etc.)
+}

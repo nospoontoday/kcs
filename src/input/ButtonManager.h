@@ -6,7 +6,7 @@
 class ButtonManager {
 public:
     ButtonManager(int cyclePin, int timerPin);
-    void poll(unsigned long currentMillis);
+    void update(unsigned long currentMillis);
     EventType getLastEvent() const;
 
 private:

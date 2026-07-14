@@ -151,3 +151,16 @@ void updateLastSeen(uint8_t id) {
         hourglasses[idx].lastSeen = millis();
     }
 }
+
+void updateHourglasses(unsigned long currentMillis) {
+    for (int i = 0; i < hourglassCount; ++i) {
+        if (hourglasses[i].online &&
+            hourglasses[i].lastSeen > 0 &&
+            currentMillis - hourglasses[i].lastSeen > HOURGLASS_OFFLINE_TIMEOUT_MS) {
+            hourglasses[i].online = false;
+            Serial.print("[Hourglass] id=");
+            Serial.print(hourglasses[i].id);
+            Serial.println(" marked offline (timeout)");
+        }
+    }
+}

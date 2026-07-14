@@ -28,4 +28,4 @@ bool hasAnyFault(int stationIndex = -1);
 int  getActiveFaultCount();
 void printFaults();
 
-void checkTimeouts(unsigned long currentMillis);
+void updateFaults(unsigned long currentMillis);

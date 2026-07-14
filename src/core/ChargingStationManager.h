@@ -19,3 +19,5 @@ int          getStationRemainingSeconds(int stationIndex);
 int          getStationLedPin(int stationIndex);
 
 void initializeStations();
+
+void updateStations(unsigned long currentMillis);

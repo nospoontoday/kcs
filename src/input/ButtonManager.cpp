@@ -3,7 +3,7 @@
 ButtonManager::ButtonManager(int cyclePin, int timerPin)
     : btnCycle(cyclePin), btnTimer(timerPin), lastEvent(EventType::NONE) {}
 
-void ButtonManager::poll(unsigned long currentMillis) {
+void ButtonManager::update(unsigned long currentMillis) {
     lastEvent = EventType::NONE;
 
     if (btnCycle.isPressed(currentMillis)) {

@@ -1,27 +1,28 @@
 #include "core/Timer.h"
 #include "config/Config.h"
+#include "core/Events.h"
 
 Timer::Timer()
     : lastTimerTick(0), lastInteractionTime(0) {}
 
-void Timer::update(unsigned long currentMillis) {
+void Timer::update(unsigned long currentMillis, bool activityDetected) {
+    if (activityDetected) {
+        lastInteractionTime = currentMillis;
+    }
+
     if (currentMillis - lastTimerTick >= tickInterval) {
         lastTimerTick = currentMillis;
+        fireEvent(EventType::TIMER_TICK);
+    }
+
+    if (currentMillis - lastInteractionTime >= SELECTION_TIMEOUT) {
+        lastInteractionTime = currentMillis;
+        fireEvent(EventType::SELECTION_TIMEOUT);
     }
 }
 
-bool Timer::shouldTick(unsigned long currentMillis) const {
-    return (currentMillis - lastTimerTick) >= tickInterval;
-}
-
-bool Timer::isSelectionTimedOut(unsigned long currentMillis) const {
-    return (currentMillis - lastInteractionTime) >= SELECTION_TIMEOUT;
-}
-
-void Timer::resetInteractionTime(unsigned long currentMillis) {
-    lastInteractionTime = currentMillis;
-}
-
-void Timer::markTicked(unsigned long currentMillis) {
-    lastTimerTick = currentMillis;
+// Future refactor: replace processEvent() call with event queue emission.
+// The detect-then-act pattern is preserved here to make that swap trivial.
+void Timer::fireEvent(EventType event) {
+    processEvent(event);
 }

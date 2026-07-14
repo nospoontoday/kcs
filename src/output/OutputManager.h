@@ -6,7 +6,7 @@
 class OutputManager {
 public:
     OutputManager();
-    void updateOutputs(unsigned long currentMillis, const ChargingStation stations[], int numStations, int selectedStation);
+    void update(unsigned long currentMillis, const ChargingStation stations[], int numStations, int selectedStation);
 
 private:
     LedController ledController;
