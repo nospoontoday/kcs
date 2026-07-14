@@ -13,5 +13,4 @@ private:
 
     unsigned long lastTimerTick;
     unsigned long lastInteractionTime;
-    static constexpr unsigned long tickInterval = 1000;
 };

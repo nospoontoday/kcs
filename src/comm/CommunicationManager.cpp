@@ -11,7 +11,7 @@ void CommunicationManager::begin() {
 void CommunicationManager::update(unsigned long currentMillis) {
     espNow.update(currentMillis);
 
-    uint8_t buffer[64];
+    uint8_t buffer[COMM_RX_BUFFER_SIZE];
     uint8_t length = 0;
     DeviceId sourceId = UNPAIRED_ID;
 

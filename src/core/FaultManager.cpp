@@ -1,8 +1,7 @@
 #include "core/FaultManager.h"
+#include "config/FeatureConfig.h"
 #include "hal/Hal.h"
 #include <Arduino.h>
-
-static constexpr int MAX_FAULTS = 16;
 
 static FaultRecord faults[MAX_FAULTS];
 static int faultCount = 0;

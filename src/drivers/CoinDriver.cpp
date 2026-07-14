@@ -1,6 +1,6 @@
 #include "drivers/CoinDriver.h"
 #include "core/Events.h"
-#include "config/Config.h"
+#include "config/TimingConfig.h"
 #include "hal/Hal.h"
 
 void CoinDriver::begin() {

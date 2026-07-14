@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include "config/FeatureConfig.h"
 
 // ============================================================================
 // EVENT ID
@@ -55,7 +56,7 @@ public:
     void publish(const Event& event);
 
 private:
-    static constexpr int MAX_SUBSCRIPTIONS = 16;
+    static constexpr int MAX_SUBSCRIPTIONS = MAX_EVENT_SUBSCRIPTIONS;
 
     struct Subscription {
         EventId id;

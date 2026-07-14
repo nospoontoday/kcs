@@ -1,6 +1,6 @@
 #include "core/ChargingStationManager.h"
-#include "config/Config.h"
-#include "config/Pins.h"
+#include "config/HardwareConfig.h"
+#include "config/FeatureConfig.h"
 #include "drivers/PowerDriver.h"
 #include "hal/Hal.h"
 

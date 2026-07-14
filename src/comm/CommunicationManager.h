@@ -1,7 +1,8 @@
 #pragma once
 
 #include <Arduino.h>
-#include "config/Config.h"
+#include "config/HardwareConfig.h"
+#include "config/FeatureConfig.h"
 #include "protocol/Protocol.h"
 #include "drivers/EspNowDriver.h"
 

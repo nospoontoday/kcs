@@ -1,5 +1,6 @@
 #include "core/HourglassManager.h"
-#include "config/Config.h"
+#include "config/FeatureConfig.h"
+#include "config/TimingConfig.h"
 #include "protocol/Protocol.h"
 #include "hal/Hal.h"
 #include <Arduino.h>

@@ -12,5 +12,4 @@ private:
     bool lastState;
     bool currentState;
     unsigned long lastDebounceTime;
-    static constexpr unsigned long debounceDelay = 50;
 };

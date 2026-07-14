@@ -1,6 +1,6 @@
 #include "core/Application.h"
-#include "config/Config.h"
-#include "config/Pins.h"
+#include "config/HardwareConfig.h"
+#include "config/FeatureConfig.h"
 #include "core/ChargingStationManager.h"
 #include "core/Events.h"
 #include "core/FaultManager.h"
@@ -13,7 +13,7 @@ Application::Application()
     : buttonManager(BUTTON_CYCLE_PIN, BUTTON_TIMER_PIN) {}
 
 void Application::begin() {
-    Serial.begin(9600);
+    Serial.begin(SERIAL_BAUD_RATE);
     Serial.println("System Started. All LEDs OFF.");
 
     Hal::pinMode(BUTTON_CYCLE_PIN, Hal::InputPullup);

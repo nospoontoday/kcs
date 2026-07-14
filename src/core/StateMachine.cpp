@@ -1,6 +1,6 @@
 #include "core/StateMachine.h"
 #include "core/ChargingStationManager.h"
-#include "config/Config.h"
+#include "config/FeatureConfig.h"
 #include <Arduino.h>
 
 void updateStateMachine(EventType event) {
@@ -21,14 +21,14 @@ void updateStateMachine(EventType event) {
             if (station == -1) {
                 Serial.println("Invalid");
             } else if (getStationState(station) == WAITING_FOR_PAYMENT) {
-                processPayment(station, 60);
+                processPayment(station, CHARGE_TIME_PER_COIN_S);
                 Serial.print(">>> Payment received! LED ");
                 Serial.print(station + 1);
                 Serial.print(" charging for ");
                 Serial.print(getStationRemainingSeconds(station));
                 Serial.println(" seconds.");
             } else if (getStationState(station) == CHARGING) {
-                startCharging(station, 60);
+                startCharging(station, CHARGE_TIME_PER_COIN_S);
                 Serial.print(">>> Added 1 minute! LED ");
                 Serial.print(station + 1);
                 Serial.print(" total time: ");
