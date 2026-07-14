@@ -24,4 +24,10 @@ private:
     CommunicationManager commManager;
     OutputManager       outputManager;
     TaskScheduler       scheduler;
+
+    int healthBtnMgr;
+    int healthTimer;
+    int healthCoinDrv;
+    int healthCommMgr;
+    int healthOutputMgr;
 };

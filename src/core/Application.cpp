@@ -5,6 +5,7 @@
 #include "core/ChargingStationManager.h"
 #include "core/Events.h"
 #include "core/FaultManager.h"
+#include "core/HealthMonitor.h"
 #include "core/HourglassManager.h"
 #include "hal/Hal.h"
 #include "drivers/LedDriver.h"
@@ -29,17 +30,26 @@ void Application::begin() {
     coinAcceptor.begin();
     commManager.begin();
 
+    healthBtnMgr    = healthRegister("ButtonManager", DEFAULT_HEARTBEAT_TIMEOUT_MS);
+    healthTimer     = healthRegister("Timer", DEFAULT_HEARTBEAT_TIMEOUT_MS);
+    healthCoinDrv   = healthRegister("CoinDriver", DEFAULT_HEARTBEAT_TIMEOUT_MS);
+    healthCommMgr   = healthRegister("CommManager", DEFAULT_HEARTBEAT_TIMEOUT_MS);
+    healthOutputMgr = healthRegister("OutputManager", DEFAULT_HEARTBEAT_TIMEOUT_MS);
+
     scheduler.add([this]() {
         buttonManager.update(Hal::millis());
+        healthHeartbeat(healthBtnMgr);
     }, 5);
 
     scheduler.add([this]() {
         coinAcceptor.update(Hal::millis());
+        healthHeartbeat(healthCoinDrv);
     }, 5);
 
     scheduler.add([this]() {
         timer.update(Hal::millis(),
             buttonManager.getLastEvent() != EventType::NONE);
+        healthHeartbeat(healthTimer);
     }, TICK_INTERVAL_MS);
 
     scheduler.add([this]() {
@@ -60,12 +70,19 @@ void Application::begin() {
 
     scheduler.add([this]() {
         commManager.update(Hal::millis());
+        healthHeartbeat(healthCommMgr);
     }, 100);
 
     scheduler.add([this]() {
         outputManager.update(Hal::millis(),
             getStations(), NUM_STATIONS, getSelectedStation());
+        healthHeartbeat(healthOutputMgr);
     }, 20);
+
+    scheduler.add([this]() {
+        healthUpdate(Hal::millis());
+        healthPrintStatus();
+    }, HEALTH_CHECK_INTERVAL_MS);
 }
 
 void Application::update() {

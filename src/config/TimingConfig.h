@@ -31,3 +31,9 @@ constexpr unsigned long LED_BLINK_FAST_MS    = 100;   // FINISHED
 constexpr unsigned long LED_ERROR_PERIOD_MS  = 1400;  // ERROR pattern total period
 constexpr unsigned long LED_ERROR_PULSE_MS   = 400;   // each ON pulse width
 constexpr unsigned long LED_ERROR_GAP_OFFSET = 600;   // second pulse starts at this offset
+
+// ============================================================================
+// HEALTH MONITORING
+// ============================================================================
+constexpr unsigned long HEALTH_CHECK_INTERVAL_MS     = 5000;
+constexpr unsigned long DEFAULT_HEARTBEAT_TIMEOUT_MS = 10000;
