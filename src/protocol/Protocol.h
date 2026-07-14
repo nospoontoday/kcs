@@ -85,6 +85,15 @@ struct ErrorReportPacket {
 // CABINET -> HOURGLASS PACKETS
 // ============================================================================
 
+// Station status broadcast — cabinet reports each station's current state.
+// Sent periodically or on state change. Sequence number enables gap detection.
+struct StationPacket {
+    uint8_t  stationId;
+    uint8_t  portState;        // StationState cast to uint8_t
+    uint16_t remainingSeconds;
+    uint8_t  sequenceNumber;   // Per-station counter, wraps at 255
+};
+
 // Cabinet acknowledges heartbeat and shares its own uptime.
 // Hourglass uses this to confirm the link is alive.
 struct HeartbeatAckPacket {

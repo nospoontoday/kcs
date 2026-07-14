@@ -26,6 +26,7 @@ void Application::begin() {
     }
 
     coinAcceptor.begin();
+    commManager.begin();
 }
 
 void Application::update() {
@@ -50,6 +51,8 @@ void Application::update() {
     updateStations(now);
     updateHourglasses(now);
     updateFaults(now);
+
+    commManager.update(now);
 
     outputManager.update(now, getStations(), NUM_STATIONS, getSelectedStation());
 }
