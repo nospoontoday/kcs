@@ -2,6 +2,8 @@
 
 #include "core/Port.h"
 
+const Port* getPorts();
+
 int  selectNextAvailablePort();
 void clearSelection();
 int  getSelectedPort();

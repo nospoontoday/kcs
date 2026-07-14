@@ -1,7 +1,5 @@
 #pragma once
 
-#include "config/Config.h"
-
 enum PortState {
     AVAILABLE,
     SELECTED,

@@ -1,4 +1,5 @@
 #include "core/ChargingPortManager.h"
+#include "config/Config.h"
 #include "config/Pins.h"
 #include <Arduino.h>
 
@@ -9,6 +10,10 @@ static Port ports[NUM_PORTS] = {
 };
 
 static int selectedPort = -1;
+
+const Port* getPorts() {
+    return ports;
+}
 
 static bool isSelectablePortState(PortState state) {
     return state == AVAILABLE || state == FINISHED || state == CHARGING;

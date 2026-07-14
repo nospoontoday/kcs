@@ -11,9 +11,8 @@ public:
     void resetInteractionTime(unsigned long currentMillis);
     void markTicked(unsigned long currentMillis);
 
+private:
     unsigned long lastTimerTick;
     unsigned long lastInteractionTime;
-
-private:
     static constexpr unsigned long tickInterval = 1000;
 };

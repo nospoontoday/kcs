@@ -4,9 +4,7 @@
 #include "config/Pins.h"
 #include "core/ChargingPortManager.h"
 #include "core/Events.h"
-#include "core/StateMachine.h"
 #include "core/Timer.h"
-#include "globals.h"
 #include "input/ButtonManager.h"
 #include "output/OutputManager.h"
 
@@ -33,7 +31,7 @@ void updateTimers(unsigned long currentMillis) {
 }
 
 void updateOutputs(unsigned long currentMillis) {
-    outputManager.updateOutputs(currentMillis);
+    outputManager.updateOutputs(currentMillis, getPorts(), NUM_PORTS, getSelectedPort());
 }
 
 void setup() {

@@ -5,5 +5,5 @@
 
 class LedController {
 public:
-    void update(unsigned long currentMillis);
+    void update(unsigned long currentMillis, const Port ports[], int numPorts, int selectedPort);
 };
