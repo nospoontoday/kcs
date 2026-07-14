@@ -1,0 +1,58 @@
+#include <Arduino.h>
+
+#include "config/Config.h"
+#include "config/Pins.h"
+#include "core/Events.h"
+#include "core/Port.h"
+#include "core/StateMachine.h"
+#include "core/Timer.h"
+#include "globals.h"
+#include "input/ButtonManager.h"
+#include "output/OutputManager.h"
+
+Timer timer;
+ButtonManager buttonManager(BUTTON_CYCLE_PIN, BUTTON_TIMER_PIN);
+OutputManager outputManager;
+
+void processEvents(unsigned long currentMillis) {
+    buttonManager.poll(currentMillis);
+    if (buttonManager.getLastEvent() != EventType::NONE) {
+        timer.resetInteractionTime(currentMillis);
+    }
+}
+
+void updateTimers(unsigned long currentMillis) {
+    if (timer.shouldTick(currentMillis)) {
+        timer.markTicked(currentMillis);
+        processEvent(EventType::TIMER_TICK);
+    }
+
+    if (selectedPort != -1 && timer.isSelectionTimedOut(currentMillis)) {
+        processEvent(EventType::SELECTION_TIMEOUT);
+    }
+}
+
+void updateOutputs(unsigned long currentMillis) {
+    outputManager.updateOutputs(currentMillis);
+}
+
+void setup() {
+    Serial.begin(9600);
+    Serial.println("System Started. All LEDs OFF.");
+
+    pinMode(BUTTON_CYCLE_PIN, INPUT_PULLUP);
+    pinMode(BUTTON_TIMER_PIN, INPUT_PULLUP);
+
+    initializePorts();
+
+    for (int i = 0; i < NUM_PORTS; ++i) {
+        pinMode(ports[i].ledPin, OUTPUT);
+    }
+}
+
+void loop() {
+    unsigned long currentMillis = millis();
+    processEvents(currentMillis);
+    updateTimers(currentMillis);
+    updateOutputs(currentMillis);
+}
