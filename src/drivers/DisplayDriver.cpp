@@ -39,7 +39,7 @@ DisplayDriver::DisplayDriver()
     : spiBus(HSPI),
       topLcd(&spiBus, LCD1_DC_PIN, LCD1_CS_PIN, -1),
       bottomLcd(&spiBus, LCD2_DC_PIN, LCD2_CS_PIN, -1),
-      totalSec(0), prevTopY(CONE_TOP_Y), prevBotY(CONE_TOP_Y), active(false), tick(0) {}
+      totalSec(0), prevTopY(CONE_TOP_Y), prevBotY(CONE_NECK_Y), active(false), tick(0), grainInit(false) {}
 
 void DisplayDriver::begin() {
     spiBus.begin(LCD_SCK_PIN, -1, LCD_MOSI_PIN, -1);
@@ -67,7 +67,8 @@ void DisplayDriver::startTimer(int totalSeconds) {
     prevTopY = CONE_TOP_Y;
     fillSand(topLcd, CONE_TOP_Y, CONE_NECK_Y, false);
 
-    prevBotY = CONE_TOP_Y;
+    prevBotY = CONE_NECK_Y;
+    initFallingGrains();
 }
 
 void DisplayDriver::updateTimer(int remainingSeconds) {
@@ -82,8 +83,10 @@ void DisplayDriver::updateTimer(int remainingSeconds) {
     if (newTopY > CONE_NECK_Y) newTopY = CONE_NECK_Y;
     if (newTopY < CONE_TOP_Y) newTopY = CONE_TOP_Y;
 
-    // Lower cone: sand grows from tip (top) downward. fill_bottom_y moves down as time passes.
-    int newBotY = CONE_TOP_Y + (int)(coneH * (1.0f - fraction));
+    // Lower cone: pile grows upward from the base. The pile surface (top of
+    // accumulated sand) starts at CONE_NECK_Y (empty) and rises toward
+    // CONE_TOP_Y as sand accumulates.
+    int newBotY = CONE_NECK_Y - (int)(coneH * (1.0f - fraction));
     if (newBotY > CONE_NECK_Y) newBotY = CONE_NECK_Y;
     if (newBotY < CONE_TOP_Y) newBotY = CONE_TOP_Y;
 
@@ -93,9 +96,10 @@ void DisplayDriver::updateTimer(int remainingSeconds) {
         prevTopY = newTopY;
     }
 
-    // Lower cone: fill newly accumulated rows (from tip downward)
-    if (newBotY > prevBotY) {
-        fillSand(bottomLcd, prevBotY, newBotY, true);
+    // Lower cone: fill newly risen rows (from the old surface down to the new
+    // surface). Since the surface rises, newBotY < prevBotY.
+    if (newBotY < prevBotY) {
+        fillSand(bottomLcd, newBotY, prevBotY, true);
         prevBotY = newBotY;
     }
 
@@ -103,17 +107,18 @@ void DisplayDriver::updateTimer(int remainingSeconds) {
     drawFrame(bottomLcd, true);
 
     drawStream(topLcd, CONE_NECK_Y, 1);
-    drawStream(bottomLcd, CONE_TOP_Y, -1);
+    drawFallingGrains();
 
     if (remainingSeconds <= 0) {
         active = false;
-        topLcd.fillRect(CONE_CX - 2, CONE_NECK_Y - 14, 5, 14, COL_BG);
-        bottomLcd.fillRect(CONE_CX - 2, CONE_TOP_Y, 5, 14, COL_BG);
+        topLcd.fillRect(CONE_CX - 2, CONE_NECK_Y - 16, 5, 16, COL_BG);
+        eraseFallingGrains();
     }
 }
 
 void DisplayDriver::stopTimer() {
     active = false;
+    grainInit = false;
     topLcd.fillScreen(COL_BG);
     bottomLcd.fillScreen(COL_BG);
 }
@@ -183,4 +188,61 @@ void DisplayDriver::drawStream(Adafruit_ILI9341& tft, int neckY, int dir) {
             tft.fillRect(sx, ry, 3, 2, COL_STREAM);
         }
     }
+}
+
+void DisplayDriver::initFallingGrains() {
+    // Scatter grains across the fall window (tip -> current pile surface).
+    for (int i = 0; i < N_BOT_GRAINS; i++) {
+        grainY[i] = CONE_TOP_Y + 2 + ((i * 30) % 180);
+        if (grainY[i] > CONE_NECK_Y - 2) grainY[i] = CONE_NECK_Y - 2;
+        int hw = coneHWBot(grainY[i]) - 3;
+        if (hw < 0) hw = 0;
+        grainX[i] = CONE_CX + (((i * 7) % (hw * 2 + 1)) - hw);
+        grainVisible[i] = false;
+    }
+    grainInit = true;
+}
+
+void DisplayDriver::drawFallingGrains() {
+    if (!grainInit) return;
+
+    if (active) {
+        for (int i = 0; i < N_BOT_GRAINS; i++) {
+            // Erase previous position.
+            if (grainVisible[i]) {
+                bottomLcd.fillRect(grainX[i], grainY[i], 2, 2, COL_BG);
+                grainVisible[i] = false;
+            }
+            int surface = prevBotY;
+            // Advance / wrap.
+            grainY[i] += 4;
+            if (grainY[i] + 2 >= surface) {
+                grainY[i] = CONE_TOP_Y + 2 + ((tick + i * 13) % 16);
+                int hw = coneHWBot(grainY[i]) - 3;
+                if (hw < 0) hw = 0;
+                grainX[i] = CONE_CX + (((tick + i * 5) % (hw * 2 + 1)) - hw);
+            } else {
+                // Keep x within current cone width.
+                int hw = coneHWBot(grainY[i]) - 3;
+                if (hw < 0) hw = 0;
+                if (grainX[i] < CONE_CX - hw) grainX[i] = CONE_CX - hw;
+                if (grainX[i] > CONE_CX + hw) grainX[i] = CONE_CX + hw;
+            }
+            // Draw if above the surface.
+            if (grainY[i] + 2 < surface && grainY[i] < CONE_NECK_Y) {
+                bottomLcd.fillRect(grainX[i], grainY[i], 2, 2, COL_STREAM);
+                grainVisible[i] = true;
+            }
+        }
+    }
+}
+
+void DisplayDriver::eraseFallingGrains() {
+    for (int i = 0; i < N_BOT_GRAINS; i++) {
+        if (grainVisible[i]) {
+            bottomLcd.fillRect(grainX[i], grainY[i], 2, 2, COL_BG);
+            grainVisible[i] = false;
+        }
+    }
+    grainInit = false;
 }
