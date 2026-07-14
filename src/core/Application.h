@@ -7,6 +7,7 @@
 #include "comm/CommunicationManager.h"
 #include "output/OutputManager.h"
 #include "scheduler/TaskScheduler.h"
+#include "storage/StorageService.h"
 
 class Application {
 public:
@@ -24,6 +25,7 @@ private:
     CommunicationManager commManager;
     OutputManager       outputManager;
     TaskScheduler       scheduler;
+    StorageService      storage;
 
     int healthBtnMgr;
     int healthTimer;

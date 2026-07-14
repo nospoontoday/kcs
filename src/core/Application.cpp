@@ -29,6 +29,7 @@ void Application::begin() {
 
     coinAcceptor.begin();
     commManager.begin();
+    storage.begin();
 
     healthBtnMgr    = healthRegister("ButtonManager", DEFAULT_HEARTBEAT_TIMEOUT_MS);
     healthTimer     = healthRegister("Timer", DEFAULT_HEARTBEAT_TIMEOUT_MS);
