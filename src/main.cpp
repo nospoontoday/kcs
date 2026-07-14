@@ -4,18 +4,30 @@
 #include "config/Pins.h"
 #include "core/ChargingPortManager.h"
 #include "core/Events.h"
+#include "core/FaultManager.h"
 #include "core/Timer.h"
+#include "drivers/CoinAcceptorDriver.h"
 #include "input/ButtonManager.h"
 #include "output/OutputManager.h"
 
 Timer timer;
 ButtonManager buttonManager(BUTTON_CYCLE_PIN, BUTTON_TIMER_PIN);
 OutputManager outputManager;
+CoinAcceptorDriver coinAcceptor;
 
 void processEvents(unsigned long currentMillis) {
     buttonManager.poll(currentMillis);
     if (buttonManager.getLastEvent() != EventType::NONE) {
         timer.resetInteractionTime(currentMillis);
+    }
+
+    coinAcceptor.update(currentMillis);
+    if (coinAcceptor.hasPayment()) {
+        Payment payment = coinAcceptor.getPayment();
+        Serial.print("[Coin] Payment: amount=");
+        Serial.print(payment.amount);
+        Serial.print(" pulses=");
+        Serial.println(payment.pulseCount);
     }
 }
 
@@ -28,6 +40,8 @@ void updateTimers(unsigned long currentMillis) {
     if (getSelectedPort() != -1 && timer.isSelectionTimedOut(currentMillis)) {
         processEvent(EventType::SELECTION_TIMEOUT);
     }
+
+    checkTimeouts(currentMillis);
 }
 
 void updateOutputs(unsigned long currentMillis) {

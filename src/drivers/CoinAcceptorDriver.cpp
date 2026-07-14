@@ -3,9 +3,13 @@
 void CoinAcceptorDriver::begin() {
 }
 
-void CoinAcceptorDriver::poll(unsigned long) {
+void CoinAcceptorDriver::update(unsigned long) {
 }
 
-int CoinAcceptorDriver::getLastCoinValue() const {
-    return 0;
+bool CoinAcceptorDriver::hasPayment() const {
+    return false;
+}
+
+Payment CoinAcceptorDriver::getPayment() {
+    return {0, 0};
 }

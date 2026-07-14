@@ -13,4 +13,5 @@ struct Port {
     int ledPin;
     int remainingTime;
     PortState state;
+    unsigned long stateEnteredAt;
 };

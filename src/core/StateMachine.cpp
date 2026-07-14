@@ -20,7 +20,14 @@ void updateStateMachine(EventType event) {
             int port = getSelectedPort();
             if (port == -1) {
                 Serial.println("Invalid");
-            } else {
+            } else if (getPortState(port) == WAITING_FOR_PAYMENT) {
+                processPayment(port, 60);
+                Serial.print(">>> Payment received! LED ");
+                Serial.print(port + 1);
+                Serial.print(" charging for ");
+                Serial.print(getPortRemainingTime(port));
+                Serial.println(" seconds.");
+            } else if (getPortState(port) == CHARGING) {
                 startCharging(port, 60);
                 Serial.print(">>> Added 1 minute! LED ");
                 Serial.print(port + 1);

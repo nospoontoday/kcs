@@ -10,6 +10,7 @@ int  getSelectedPort();
 
 void startCharging(int portIndex, int seconds);
 void addTime(int portIndex, int seconds);
+void processPayment(int portIndex, int seconds);
 
 void tickPorts();
 
