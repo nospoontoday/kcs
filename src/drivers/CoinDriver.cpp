@@ -1,6 +1,7 @@
 #include "drivers/CoinDriver.h"
 #include "core/Events.h"
 #include "config/Config.h"
+#include "hal/Hal.h"
 
 void CoinDriver::begin() {
     state = State::IDLE;
@@ -37,7 +38,7 @@ Payment CoinDriver::getPayment() {
 
 void CoinDriver::onPulse() {
     pulseCount++;
-    lastPulseTime = millis();
+    lastPulseTime = Hal::millis();
     if (state == State::IDLE) {
         state = State::RECEIVING;
     }

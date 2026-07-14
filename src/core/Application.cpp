@@ -5,7 +5,7 @@
 #include "core/Events.h"
 #include "core/FaultManager.h"
 #include "core/HourglassManager.h"
-#include "hal/Gpio.h"
+#include "hal/Hal.h"
 #include "drivers/LedDriver.h"
 #include <Arduino.h>
 
@@ -16,8 +16,8 @@ void Application::begin() {
     Serial.begin(9600);
     Serial.println("System Started. All LEDs OFF.");
 
-    Gpio::pinMode(BUTTON_CYCLE_PIN, Gpio::InputPullup);
-    Gpio::pinMode(BUTTON_TIMER_PIN, Gpio::InputPullup);
+    Hal::pinMode(BUTTON_CYCLE_PIN, Hal::InputPullup);
+    Hal::pinMode(BUTTON_TIMER_PIN, Hal::InputPullup);
 
     initializeStations();
 
@@ -30,7 +30,7 @@ void Application::begin() {
 }
 
 void Application::update() {
-    unsigned long now = millis();
+    unsigned long now = Hal::millis();
 
     buttonManager.update(now);
     bool hasActivity = (buttonManager.getLastEvent() != EventType::NONE);

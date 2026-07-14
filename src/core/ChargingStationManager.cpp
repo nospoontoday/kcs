@@ -2,7 +2,7 @@
 #include "config/Config.h"
 #include "config/Pins.h"
 #include "drivers/PowerDriver.h"
-#include <Arduino.h>
+#include "hal/Hal.h"
 
 static ChargingStation stations[NUM_STATIONS] = {
     {0, LED_STATION_1_PIN, MOSFET_STATION_1_PIN, 0, AVAILABLE, 0, false},
@@ -38,13 +38,13 @@ int selectNextAvailableStation() {
     if (next != -1) {
         if (selectedStation != -1 && stations[selectedStation].state == WAITING_FOR_PAYMENT) {
             stations[selectedStation].state = AVAILABLE;
-            stations[selectedStation].stateEnteredAt = millis();
+            stations[selectedStation].stateEnteredAt = Hal::millis();
         }
 
         selectedStation = next;
         if (stations[selectedStation].state == AVAILABLE || stations[selectedStation].state == FINISHED) {
             stations[selectedStation].state = WAITING_FOR_PAYMENT;
-            stations[selectedStation].stateEnteredAt = millis();
+            stations[selectedStation].stateEnteredAt = Hal::millis();
         }
     } else {
         selectedStation = -1;
@@ -56,7 +56,7 @@ int selectNextAvailableStation() {
 void clearSelection() {
     if (selectedStation != -1 && stations[selectedStation].state == WAITING_FOR_PAYMENT) {
         stations[selectedStation].state = AVAILABLE;
-        stations[selectedStation].stateEnteredAt = millis();
+        stations[selectedStation].stateEnteredAt = Hal::millis();
     }
     selectedStation = -1;
 }
@@ -68,7 +68,7 @@ int getSelectedStation() {
 void startCharging(int stationIndex, int seconds) {
     stations[stationIndex].remainingSeconds += seconds;
     stations[stationIndex].state = CHARGING;
-    stations[stationIndex].stateEnteredAt = millis();
+    stations[stationIndex].stateEnteredAt = Hal::millis();
 }
 
 void addTime(int stationIndex, int seconds) {
@@ -79,7 +79,7 @@ void processPayment(int stationIndex, int seconds) {
     if (stations[stationIndex].state == WAITING_FOR_PAYMENT) {
         stations[stationIndex].remainingSeconds += seconds;
         stations[stationIndex].state = CHARGING;
-        stations[stationIndex].stateEnteredAt = millis();
+        stations[stationIndex].stateEnteredAt = Hal::millis();
     }
 }
 
@@ -87,7 +87,7 @@ void tickStations() {
     for (int i = 0; i < NUM_STATIONS; ++i) {
         if (stations[i].state == FINISHED) {
             stations[i].state = AVAILABLE;
-            stations[i].stateEnteredAt = millis();
+            stations[i].stateEnteredAt = Hal::millis();
         }
 
         if (stations[i].state == CHARGING) {
@@ -97,7 +97,7 @@ void tickStations() {
                 if (stations[i].remainingSeconds == 0) {
                     stations[i].state = FINISHED;
                     stations[i].remainingSeconds = 0;
-                    stations[i].stateEnteredAt = millis();
+                    stations[i].stateEnteredAt = Hal::millis();
                 }
             }
         }

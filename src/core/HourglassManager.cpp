@@ -1,6 +1,7 @@
 #include "core/HourglassManager.h"
 #include "config/Config.h"
 #include "protocol/Protocol.h"
+#include "hal/Hal.h"
 #include <Arduino.h>
 
 static Hourglass hourglasses[MAX_HOURGLASSES];
@@ -148,7 +149,7 @@ void updateBatteryLevel(uint8_t id, uint8_t level) {
 void updateLastSeen(uint8_t id) {
     int idx = findIndexById(id);
     if (idx != -1) {
-        hourglasses[idx].lastSeen = millis();
+        hourglasses[idx].lastSeen = Hal::millis();
     }
 }
 

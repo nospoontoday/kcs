@@ -1,14 +1,14 @@
 #include "drivers/PowerDriver.h"
-#include "hal/Gpio.h"
+#include "hal/Hal.h"
 
 void PowerDriver::begin(int pin) {
-    Gpio::pinMode(pin, Gpio::Output);
+    Hal::pinMode(pin, Hal::Output);
 }
 
 void PowerDriver::enable(int pin) {
-    Gpio::digitalWrite(pin, Gpio::High);
+    Hal::digitalWrite(pin, Hal::High);
 }
 
 void PowerDriver::disable(int pin) {
-    Gpio::digitalWrite(pin, Gpio::Low);
+    Hal::digitalWrite(pin, Hal::Low);
 }

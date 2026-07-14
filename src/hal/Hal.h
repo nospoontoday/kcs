@@ -1,6 +1,6 @@
 #pragma once
 
-class Gpio {
+class Hal {
 public:
     enum Mode : int {
         Input        = 0x01,
@@ -16,4 +16,7 @@ public:
     static void pinMode(int pin, Mode mode);
     static void digitalWrite(int pin, Level value);
     static int  digitalRead(int pin);
+
+    static unsigned long millis();
+    static void delay(unsigned long ms);
 };

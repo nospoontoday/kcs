@@ -1,10 +1,10 @@
 #include "drivers/LedDriver.h"
-#include "hal/Gpio.h"
+#include "hal/Hal.h"
 
 void LedDriver::begin(int pin) {
-    Gpio::pinMode(pin, Gpio::Output);
+    Hal::pinMode(pin, Hal::Output);
 }
 
 void LedDriver::write(int pin, bool on) {
-    Gpio::digitalWrite(pin, on ? Gpio::High : Gpio::Low);
+    Hal::digitalWrite(pin, on ? Hal::High : Hal::Low);
 }

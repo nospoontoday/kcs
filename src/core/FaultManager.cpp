@@ -1,4 +1,5 @@
 #include "core/FaultManager.h"
+#include "hal/Hal.h"
 #include <Arduino.h>
 
 static constexpr int MAX_FAULTS = 16;
@@ -18,7 +19,7 @@ static FaultRecord* findFault(FaultCode code, int stationIndex) {
 void reportFault(FaultCode code, int stationIndex) {
     FaultRecord* existing = findFault(code, stationIndex);
     if (existing) {
-        existing->timestamp = millis();
+        existing->timestamp = Hal::millis();
         existing->active = true;
         return;
     }
@@ -31,7 +32,7 @@ void reportFault(FaultCode code, int stationIndex) {
     FaultRecord& rec = faults[faultCount++];
     rec.code = code;
     rec.stationIndex = stationIndex;
-    rec.timestamp = millis();
+    rec.timestamp = Hal::millis();
     rec.active = true;
 
     Serial.print("[Fault] Reported: code=");
@@ -89,7 +90,7 @@ void printFaults() {
             Serial.print(" station=");
             Serial.print(faults[i].stationIndex);
             Serial.print(" age=");
-            Serial.print(millis() - faults[i].timestamp);
+            Serial.print(Hal::millis() - faults[i].timestamp);
             Serial.println("ms");
         }
     }
