@@ -1,13 +1,12 @@
 #include "core/ChargingStationManager.h"
 #include "config/Config.h"
 #include "config/Pins.h"
-#include "protocol/Protocol.h"
 #include <Arduino.h>
 
 static ChargingStation stations[NUM_STATIONS] = {
-    {0, LED_STATION_1_PIN, -1, UNPAIRED_ID, 0, AVAILABLE, 0},
-    {1, LED_STATION_2_PIN, -1, UNPAIRED_ID, 0, AVAILABLE, 0},
-    {2, LED_STATION_3_PIN, -1, UNPAIRED_ID, 0, AVAILABLE, 0}
+    {0, LED_STATION_1_PIN, -1, 0, AVAILABLE, 0},
+    {1, LED_STATION_2_PIN, -1, 0, AVAILABLE, 0},
+    {2, LED_STATION_3_PIN, -1, 0, AVAILABLE, 0}
 };
 
 static int selectedStation = -1;

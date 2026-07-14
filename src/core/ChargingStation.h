@@ -13,7 +13,6 @@ struct ChargingStation {
     int id;
     int ledPin;
     int mosfetPin;
-    int hourglassId;
     int remainingSeconds;
     StationState state;
     unsigned long stateEnteredAt;

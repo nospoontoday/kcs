@@ -109,18 +109,18 @@ struct TimeSyncPacket {
 };
 
 // ============================================================================
-// CHARGING STATION STRUCTURE (current)
+// CHARGING STATION STRUCTURE
 // ============================================================================
-// The ChargingStation struct carries paired device identifiers:
+// Hourglass-to-station relationships are managed by HourglassManager,
+// not stored on the ChargingStation struct. This keeps the relationship
+// flexible — hourglasses are portable and can be reassigned at any time.
 //
 //   struct ChargingStation {
 //       int          id;
 //       int          ledPin;
 //       int          mosfetPin;
-//       int          hourglassId;     // DeviceId or UNPAIRED_ID
 //       int          remainingSeconds;
 //       StationState state;
 //   };
 //
-// MAC addresses (6 bytes each) can be stored in a separate lookup table
-// keyed by DeviceId to avoid bloating the ChargingStation struct.
+// Query: hourglassManager.getHourglassForStation(stationId)
