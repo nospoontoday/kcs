@@ -2,6 +2,7 @@
 #include "config/Config.h"
 #include "config/Pins.h"
 #include "core/ChargingStationManager.h"
+#include "core/Events.h"
 #include "core/FaultManager.h"
 #include "core/HourglassManager.h"
 #include "hal/Gpio.h"
@@ -23,6 +24,8 @@ void Application::begin() {
     for (int i = 0; i < NUM_STATIONS; ++i) {
         LedDriver::begin(getStationLedPin(i));
     }
+
+    coinAcceptor.begin();
 }
 
 void Application::update() {
@@ -33,6 +36,16 @@ void Application::update() {
 
     timer.update(now, hasActivity);
     coinAcceptor.update(now);
+
+    if (coinAcceptor.hasPayment()) {
+        Payment p = coinAcceptor.getPayment();
+        int station = getSelectedStation();
+        if (station != -1 && getStationState(station) == WAITING_FOR_PAYMENT) {
+            processPayment(station, p.amount);
+        } else {
+            processEvent(EventType::INVALID_COIN);
+        }
+    }
 
     updateStations(now);
     updateHourglasses(now);
