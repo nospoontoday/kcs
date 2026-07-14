@@ -1,30 +1,31 @@
 #include "output/LedController.h"
+#include "drivers/LedDriver.h"
 
 void LedController::update(unsigned long currentMillis, const ChargingStation stations[], int numStations, int selectedStation) {
     for (int i = 0; i < numStations; ++i) {
         switch (stations[i].state) {
             case AVAILABLE:
-                digitalWrite(stations[i].ledPin, LOW);
+                LedDriver::write(stations[i].ledPin, false);
                 break;
             case SELECTED:
             case WAITING_FOR_PAYMENT:
-                digitalWrite(stations[i].ledPin, (currentMillis / 500) % 2 == 0 ? HIGH : LOW);
+                LedDriver::write(stations[i].ledPin, (currentMillis / 500) % 2 == 0);
                 break;
             case CHARGING:
                 if (i == selectedStation) {
-                    digitalWrite(stations[i].ledPin, (currentMillis / 500) % 2 == 0 ? HIGH : LOW);
+                    LedDriver::write(stations[i].ledPin, (currentMillis / 500) % 2 == 0);
                 } else {
-                    digitalWrite(stations[i].ledPin, HIGH);
+                    LedDriver::write(stations[i].ledPin, true);
                 }
                 break;
             case FINISHED:
-                digitalWrite(stations[i].ledPin, (currentMillis / 100) % 2 == 0 ? HIGH : LOW);
+                LedDriver::write(stations[i].ledPin, (currentMillis / 100) % 2 == 0);
                 break;
             case ERROR:
                 if ((currentMillis % 1400) < 400 || ((currentMillis % 1400) >= 600 && (currentMillis % 1400) < 1000)) {
-                    digitalWrite(stations[i].ledPin, HIGH);
+                    LedDriver::write(stations[i].ledPin, true);
                 } else {
-                    digitalWrite(stations[i].ledPin, LOW);
+                    LedDriver::write(stations[i].ledPin, false);
                 }
                 break;
         }

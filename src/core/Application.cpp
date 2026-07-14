@@ -4,6 +4,8 @@
 #include "core/ChargingStationManager.h"
 #include "core/FaultManager.h"
 #include "core/HourglassManager.h"
+#include "hal/Gpio.h"
+#include "drivers/LedDriver.h"
 #include <Arduino.h>
 
 Application::Application()
@@ -13,13 +15,13 @@ void Application::begin() {
     Serial.begin(9600);
     Serial.println("System Started. All LEDs OFF.");
 
-    pinMode(BUTTON_CYCLE_PIN, INPUT_PULLUP);
-    pinMode(BUTTON_TIMER_PIN, INPUT_PULLUP);
+    Gpio::pinMode(BUTTON_CYCLE_PIN, Gpio::InputPullup);
+    Gpio::pinMode(BUTTON_TIMER_PIN, Gpio::InputPullup);
 
     initializeStations();
 
     for (int i = 0; i < NUM_STATIONS; ++i) {
-        pinMode(getStationLedPin(i), OUTPUT);
+        LedDriver::begin(getStationLedPin(i));
     }
 }
 
