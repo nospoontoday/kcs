@@ -1,7 +1,20 @@
 #include "output/DisplayManager.h"
+#include "drivers/DisplayDriver.h"
 
-void DisplayManager::begin() {
+static DisplayDriver driver;
+
+void displayManagerBegin() {
+    driver.begin();
 }
 
-void DisplayManager::update() {
+void displayStartTimer(int totalSeconds) {
+    driver.startTimer(totalSeconds);
+}
+
+void displayUpdateTimer(int remainingSeconds) {
+    driver.updateTimer(remainingSeconds);
+}
+
+void displayStopTimer() {
+    driver.stopTimer();
 }

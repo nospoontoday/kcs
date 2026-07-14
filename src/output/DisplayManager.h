@@ -1,7 +1,6 @@
 #pragma once
 
-class DisplayManager {
-public:
-    void begin();
-    void update();
-};
+void displayManagerBegin();
+void displayStartTimer(int totalSeconds);
+void displayUpdateTimer(int remainingSeconds);
+void displayStopTimer();

@@ -9,6 +9,7 @@
 #include "core/HourglassManager.h"
 #include "hal/Hal.h"
 #include "drivers/LedDriver.h"
+#include "output/DisplayManager.h"
 #include "console/ConsoleCommands.h"
 #include <Arduino.h>
 
@@ -31,6 +32,8 @@ void Application::begin() {
     coinAcceptor.begin();
     commManager.begin();
     storage.begin();
+
+    displayManagerBegin();
 
     consoleManager.begin(&serialTransport);
     consoleManager.registerCommand("help", "List available commands",

@@ -26,6 +26,20 @@ constexpr int MOSFET_STATION_2_PIN = 13;
 constexpr int MOSFET_STATION_3_PIN = 14;
 
 // ============================================================================
+// LCD DISPLAYS (ILI9341 x2 via SPI)
+// ============================================================================
+constexpr int LCD_SCK_PIN   = 18;
+constexpr int LCD_MOSI_PIN  = 19;
+
+constexpr int LCD1_CS_PIN   = 15;
+constexpr int LCD1_DC_PIN   = 16;
+constexpr int LCD1_RST_PIN  = 17;
+
+constexpr int LCD2_CS_PIN   = 21;
+constexpr int LCD2_DC_PIN   = 25;
+constexpr int LCD2_RST_PIN  = 26;
+
+// ============================================================================
 // COMMUNICATION BUFFER
 // ============================================================================
 constexpr int COMM_RX_BUFFER_SIZE = 64;

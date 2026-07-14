@@ -91,20 +91,16 @@
       "left": 340,
       "attrs": { "color": "white", "flip": "1" }
     },
-    {
-      "type": "wokwi-resistor",
-      "id": "mr3",
-      "top": 99,
-      "left": 270,
-      "attrs": { "value": "220" }
-    },
+    { "type": "wokwi-resistor", "id": "mr3", "top": 99, "left": 270, "attrs": { "value": "220" } },
     {
       "type": "wokwi-led",
       "id": "mosfet_led3",
       "top": 99,
       "left": 340,
       "attrs": { "color": "white", "flip": "1" }
-    }
+    },
+    { "type": "wokwi-ili9341", "id": "lcd1", "top": -200.8, "left": 633.3, "attrs": {} },
+    { "type": "wokwi-ili9341", "id": "lcd2", "top": 144.8, "left": 642.9, "attrs": {} }
   ],
   "connections": [
     [ "esp:TX", "$serialMonitor:RX", "", [] ],
@@ -131,7 +127,19 @@
     [ "mosfet_led2:C", "bb1:25t.e", "green", [ "v0", "h38", "v240" ] ],
     [ "esp:14", "mr3:1", "green", [ "v0" ] ],
     [ "mr3:2", "mosfet_led3:A", "green", [ "v0" ] ],
-    [ "mosfet_led3:C", "bb1:25t.e", "green", [ "v0", "h47.6", "v288" ] ]
+    [ "mosfet_led3:C", "bb1:25t.e", "green", [ "v0", "h47.6", "v288" ] ],
+    [ "esp:18", "lcd1:SCK", "blue", [ "h0" ] ],
+    [ "esp:19", "lcd1:MOSI", "purple", [ "h0" ] ],
+    [ "esp:15", "lcd1:CS", "orange", [ "h0" ] ],
+    [ "esp:16", "lcd1:D/C", "yellow", [ "h0" ] ],
+    [ "esp:3V3", "lcd1:VCC", "red", [ "h0" ] ],
+    [ "esp:GND.1", "lcd1:GND", "black", [ "h0" ] ],
+    [ "esp:18", "lcd2:SCK", "blue", [ "h0" ] ],
+    [ "esp:19", "lcd2:MOSI", "purple", [ "h0" ] ],
+    [ "esp:21", "lcd2:CS", "orange", [ "h0" ] ],
+    [ "esp:25", "lcd2:D/C", "yellow", [ "h0" ] ],
+    [ "esp:3V3", "lcd2:VCC", "red", [ "h0" ] ],
+    [ "esp:GND.1", "lcd2:GND", "black", [ "h0" ] ]
   ],
   "dependencies": {}
 }

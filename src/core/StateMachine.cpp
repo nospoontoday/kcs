@@ -1,7 +1,10 @@
 #include "core/StateMachine.h"
 #include "core/ChargingStationManager.h"
 #include "config/FeatureConfig.h"
+#include "output/DisplayManager.h"
 #include <Arduino.h>
+
+static int displayStation = -1;
 
 void updateStateMachine(EventType event) {
     switch (event) {
@@ -22,6 +25,8 @@ void updateStateMachine(EventType event) {
                 Serial.println("Invalid");
             } else if (getStationState(station) == WAITING_FOR_PAYMENT) {
                 processPayment(station, CHARGE_TIME_PER_COIN_S);
+                displayStation = station;
+                displayStartTimer(getStationRemainingSeconds(station));
                 Serial.print(">>> Payment received! LED ");
                 Serial.print(station + 1);
                 Serial.print(" charging for ");
@@ -29,6 +34,8 @@ void updateStateMachine(EventType event) {
                 Serial.println(" seconds.");
             } else if (getStationState(station) == CHARGING) {
                 startCharging(station, CHARGE_TIME_PER_COIN_S);
+                displayStation = station;
+                displayStartTimer(getStationRemainingSeconds(station));
                 Serial.print(">>> Added 1 minute! LED ");
                 Serial.print(station + 1);
                 Serial.print(" total time: ");
@@ -46,6 +53,10 @@ void updateStateMachine(EventType event) {
                     Serial.print("*** LED ");
                     Serial.print(i + 1);
                     Serial.println(" TIMER FINISHED! ***");
+                    if (i == displayStation) {
+                        displayStopTimer();
+                        displayStation = -1;
+                    }
                 } else if (state == CHARGING) {
                     Serial.print("LED ");
                     Serial.print(i + 1);
@@ -53,6 +64,9 @@ void updateStateMachine(EventType event) {
                     Serial.print(getStationRemainingSeconds(i));
                     Serial.println("s");
                 }
+            }
+            if (displayStation >= 0 && getStationState(displayStation) == CHARGING) {
+                displayUpdateTimer(getStationRemainingSeconds(displayStation));
             }
             break;
         }
@@ -64,6 +78,12 @@ void updateStateMachine(EventType event) {
             Serial.print("LED ");
             Serial.print(station + 1);
             Serial.println(" deselected due to inactivity.");
+            if (station == displayStation) {
+                if (getStationState(displayStation) != CHARGING) {
+                    displayStopTimer();
+                    displayStation = -1;
+                }
+            }
             break;
         }
 
