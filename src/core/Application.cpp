@@ -9,6 +9,7 @@
 #include "core/HourglassManager.h"
 #include "hal/Hal.h"
 #include "drivers/LedDriver.h"
+#include "console/ConsoleCommands.h"
 #include <Arduino.h>
 
 Application::Application()
@@ -30,6 +31,18 @@ void Application::begin() {
     coinAcceptor.begin();
     commManager.begin();
     storage.begin();
+
+    consoleManager.begin(&serialTransport);
+    consoleManager.registerCommand("help", "List available commands",
+        [this](const char*) { cmdHelp(consoleManager); });
+    consoleManager.registerCommand("status", "Show station status",
+        [this](const char*) { cmdStatus(consoleManager); });
+    consoleManager.registerCommand("health", "Show component health",
+        [this](const char*) { cmdHealth(consoleManager); });
+    consoleManager.registerCommand("version", "Show firmware version",
+        [this](const char*) { cmdVersion(consoleManager); });
+    consoleManager.registerCommand("uptime", "Show uptime",
+        [this](const char*) { cmdUptime(consoleManager); });
 
     healthBtnMgr    = healthRegister("ButtonManager", DEFAULT_HEARTBEAT_TIMEOUT_MS);
     healthTimer     = healthRegister("Timer", DEFAULT_HEARTBEAT_TIMEOUT_MS);
@@ -84,6 +97,10 @@ void Application::begin() {
         healthUpdate(Hal::millis());
         healthPrintStatus();
     }, HEALTH_CHECK_INTERVAL_MS);
+
+    scheduler.add([this]() {
+        consoleManager.update();
+    }, 10);
 }
 
 void Application::update() {

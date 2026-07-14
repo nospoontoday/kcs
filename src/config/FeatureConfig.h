@@ -9,6 +9,7 @@ constexpr int MAX_FAULTS            = 16;
 constexpr int MAX_EVENT_SUBSCRIPTIONS = 16;
 constexpr int MAX_SCHEDULED_TASKS   = 16;
 constexpr int MAX_HEALTH_COMPONENTS = 16;
+constexpr int MAX_CONSOLE_COMMANDS  = 16;
 
 // ============================================================================
 // CHARGING BEHAVIOR

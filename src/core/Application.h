@@ -8,6 +8,8 @@
 #include "output/OutputManager.h"
 #include "scheduler/TaskScheduler.h"
 #include "storage/StorageService.h"
+#include "console/ConsoleManager.h"
+#include "console/SerialTransport.h"
 
 class Application {
 public:
@@ -26,6 +28,8 @@ private:
     OutputManager       outputManager;
     TaskScheduler       scheduler;
     StorageService      storage;
+    ConsoleManager      consoleManager;
+    SerialTransport     serialTransport;
 
     int healthBtnMgr;
     int healthTimer;
