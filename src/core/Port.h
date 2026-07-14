@@ -16,10 +16,3 @@ struct Port {
     int remainingTime;
     PortState state;
 };
-
-extern Port ports[NUM_PORTS];
-extern int selectedPort;
-
-void initializePorts();
-bool isSelectablePortState(PortState state);
-int findNextSelectablePort(int startIndex);

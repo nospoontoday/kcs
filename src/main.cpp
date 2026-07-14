@@ -2,8 +2,8 @@
 
 #include "config/Config.h"
 #include "config/Pins.h"
+#include "core/ChargingPortManager.h"
 #include "core/Events.h"
-#include "core/Port.h"
 #include "core/StateMachine.h"
 #include "core/Timer.h"
 #include "globals.h"
@@ -27,7 +27,7 @@ void updateTimers(unsigned long currentMillis) {
         processEvent(EventType::TIMER_TICK);
     }
 
-    if (selectedPort != -1 && timer.isSelectionTimedOut(currentMillis)) {
+    if (getSelectedPort() != -1 && timer.isSelectionTimedOut(currentMillis)) {
         processEvent(EventType::SELECTION_TIMEOUT);
     }
 }
@@ -46,7 +46,7 @@ void setup() {
     initializePorts();
 
     for (int i = 0; i < NUM_PORTS; ++i) {
-        pinMode(ports[i].ledPin, OUTPUT);
+        pinMode(getPortLedPin(i), OUTPUT);
     }
 }
 
