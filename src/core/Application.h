@@ -1,5 +1,6 @@
 #pragma once
 
+#include "core/EventBus.h"
 #include "core/Timer.h"
 #include "input/ButtonManager.h"
 #include "drivers/CoinDriver.h"
@@ -13,6 +14,7 @@ public:
     void update();
 
 private:
+    EventBus            eventBus;
     Timer               timer;
     ButtonManager       buttonManager;
     CoinDriver          coinAcceptor;
