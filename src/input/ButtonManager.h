@@ -5,12 +5,11 @@
 
 class ButtonManager {
 public:
-    ButtonManager(int cyclePin, int timerPin);
+    ButtonManager(int cyclePin);
     void update(unsigned long currentMillis);
     EventType getLastEvent();
 
 private:
     Button btnCycle;
-    Button btnTimer;
     EventType lastEvent;
 };

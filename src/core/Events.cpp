@@ -4,7 +4,6 @@
 void processEvent(EventType event) {
     switch (event) {
         case EventType::BUTTON_CYCLE_PRESSED:
-        case EventType::BUTTON_TIMER_PRESSED:
         case EventType::TIMER_TICK:
         case EventType::SELECTION_TIMEOUT:
             updateStateMachine(event);

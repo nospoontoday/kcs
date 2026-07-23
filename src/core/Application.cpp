@@ -14,14 +14,15 @@
 #include <Arduino.h>
 
 Application::Application()
-    : buttonManager(BUTTON_CYCLE_PIN, BUTTON_TIMER_PIN) {}
+    : buttonManager(BUTTON_CYCLE_PIN) {}
 
 void Application::begin() {
     Serial.begin(SERIAL_BAUD_RATE);
     Serial.println("System Started. All LEDs OFF.");
 
     Hal::pinMode(BUTTON_CYCLE_PIN, Hal::InputPullup);
-    Hal::pinMode(BUTTON_TIMER_PIN, Hal::InputPullup);
+    Hal::pinMode(COIN_ENABLE_PIN, Hal::Output);
+    Hal::digitalWrite(COIN_ENABLE_PIN, Hal::High);  // relay OFF — coin acceptor disabled
 
     initializeStations();
 
@@ -29,7 +30,7 @@ void Application::begin() {
         LedDriver::begin(getStationLedPin(i));
     }
 
-    coinAcceptor.begin();
+    coinAcceptor.begin(COIN_ACCEPTOR_PIN);
     commManager.begin();
     storage.begin();
 
@@ -111,13 +112,25 @@ void Application::update() {
 }
 
 void Application::processCoinPayments() {
-    if (coinAcceptor.hasPayment()) {
-        Payment p = coinAcceptor.getPayment();
-        int station = getSelectedStation();
-        if (station != -1 && getStationState(station) == WAITING_FOR_PAYMENT) {
-            processPayment(station, p.amount);
-        } else {
-            processEvent(EventType::INVALID_COIN);
-        }
+    if (!coinAcceptor.hasPayment()) return;
+
+    Payment p = coinAcceptor.getPayment();
+    int seconds = chargeTimeForPulses(p.pulseCount);
+    int station = getSelectedStation();
+
+    if (station == -1 || seconds == 0) {
+        processEvent(EventType::INVALID_COIN);
+        return;
+    }
+
+    StationState state = getStationState(station);
+    if (state == WAITING_FOR_PAYMENT) {
+        processPayment(station, seconds);
+        displayStartTimer(getStationRemainingSeconds(station));
+    } else if (state == CHARGING) {
+        startCharging(station, seconds);
+        displayStartTimer(getStationRemainingSeconds(station));
+    } else {
+        processEvent(EventType::INVALID_COIN);
     }
 }

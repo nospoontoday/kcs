@@ -10,9 +10,9 @@ struct Payment {
 class CoinDriver {
 public:
     void begin();
+    void begin(int pin);
     void update(unsigned long currentMillis);
 
-    void simulatePulse();
     bool hasPayment() const;
     Payment getPayment();
 
@@ -25,4 +25,7 @@ private:
     int pulseCount;
     unsigned long lastPulseTime;
     Payment completedPayment;
+
+    static volatile int isrPulseCount;
+    static void IRAM_ATTR coinISR();
 };

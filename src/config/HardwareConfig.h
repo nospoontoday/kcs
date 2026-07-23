@@ -9,7 +9,11 @@ constexpr unsigned long SERIAL_BAUD_RATE = 9600;
 // BUTTONS
 // ============================================================================
 constexpr int BUTTON_CYCLE_PIN = 22;
-constexpr int BUTTON_TIMER_PIN = 23;
+// ============================================================================
+// COIN ACCEPTOR
+// ============================================================================
+constexpr int COIN_ACCEPTOR_PIN = 23;
+constexpr int COIN_ENABLE_PIN   = 27;  // Relay module IN pin (controls 12V to coin acceptor)
 
 // ============================================================================
 // STATION LEDs

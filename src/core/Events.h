@@ -4,7 +4,6 @@ enum class EventType {
     NONE,
 
     BUTTON_CYCLE_PRESSED,
-    BUTTON_TIMER_PRESSED,
 
     TIMER_TICK,
     SELECTION_TIMEOUT,

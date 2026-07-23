@@ -14,4 +14,13 @@ constexpr int MAX_CONSOLE_COMMANDS  = 16;
 // ============================================================================
 // CHARGING BEHAVIOR
 // ============================================================================
-constexpr int CHARGE_TIME_PER_COIN_S = 60;  // seconds granted per coin/button press
+constexpr int CHARGE_TIME_1_PESO_S = 60;   // 1 pulse  = ₱1 = 1 minute
+constexpr int CHARGE_TIME_5_PESO_S = 300;  // 5 pulses = ₱5 = 5 minutes
+
+inline int chargeTimeForPulses(int pulses) {
+    switch (pulses) {
+        case 1: return CHARGE_TIME_1_PESO_S;
+        case 5: return CHARGE_TIME_5_PESO_S;
+        default: return 0;  // reject unknown denominations
+    }
+}
