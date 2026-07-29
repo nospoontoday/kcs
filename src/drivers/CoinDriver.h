@@ -16,6 +16,10 @@ public:
     bool hasPayment() const;
     Payment getPayment();
 
+    void notifyEnabled();
+
+    static constexpr unsigned long STARTUP_IGNORE_MS = 500;
+
 private:
     enum class State { IDLE, RECEIVING, COMPLETE };
 
@@ -24,6 +28,7 @@ private:
     State state;
     int pulseCount;
     unsigned long lastPulseTime;
+    unsigned long powerOnTime = 0;
     Payment completedPayment;
 
     static volatile int isrPulseCount;

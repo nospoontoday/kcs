@@ -95,6 +95,14 @@ void Application::begin() {
         outputManager.update(Hal::millis(),
             getStations(), NUM_STATIONS, getSelectedStation());
         healthHeartbeat(healthOutputMgr);
+
+        bool coinNow = (getSelectedStation() != -1 &&
+            (getStationState(getSelectedStation()) == WAITING_FOR_PAYMENT ||
+             getStationState(getSelectedStation()) == CHARGING));
+        if (coinNow && !coinWasEnabled) {
+            coinAcceptor.notifyEnabled();
+        }
+        coinWasEnabled = coinNow;
     }, 20);
 
     scheduler.add([this]() {

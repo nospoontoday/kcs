@@ -36,4 +36,6 @@ private:
     int healthCoinDrv;
     int healthCommMgr;
     int healthOutputMgr;
+
+    bool coinWasEnabled = false;
 };

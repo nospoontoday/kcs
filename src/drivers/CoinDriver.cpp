@@ -15,6 +15,7 @@ void CoinDriver::begin() {
     state = State::IDLE;
     pulseCount = 0;
     lastPulseTime = 0;
+    powerOnTime = 0;
     completedPayment = {0, 0};
     isrPulseCount = 0;
     activeInstance = this;
@@ -33,11 +34,17 @@ void CoinDriver::update(unsigned long currentMillis) {
     interrupts();
 
     if (newPulses > 0) {
+        if (currentMillis - powerOnTime < STARTUP_IGNORE_MS) {
+            Serial.println("[COIN] Ignored startup pulse");
+            return;
+        }
         pulseCount += newPulses;
         lastPulseTime = currentMillis;
         if (state == State::IDLE) {
             state = State::RECEIVING;
         }
+        Serial.print("[COIN] Pulse detected, total: ");
+        Serial.println(pulseCount);
     }
 
     if (state == State::RECEIVING) {
@@ -59,6 +66,10 @@ Payment CoinDriver::getPayment() {
     pulseCount = 0;
     state = State::IDLE;
     return result;
+}
+
+void CoinDriver::notifyEnabled() {
+    powerOnTime = Hal::millis();
 }
 
 void CoinDriver::onPulse() {
