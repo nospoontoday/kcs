@@ -23,11 +23,11 @@ constexpr int LED_STATION_2_PIN = 4;
 constexpr int LED_STATION_3_PIN = 5;
 
 // ============================================================================
-// MOSFET OUTPUTS
+// STATION RELAYS (charging station power switches, active-low: LOW = relay ON)
 // ============================================================================
-constexpr int MOSFET_STATION_1_PIN = 12;
-constexpr int MOSFET_STATION_2_PIN = 13;
-constexpr int MOSFET_STATION_3_PIN = 14;
+constexpr int RELAY_STATION_1_PIN = 32;
+constexpr int RELAY_STATION_2_PIN = 33;
+constexpr int RELAY_STATION_3_PIN = 14;
 
 // ============================================================================
 // LCD DISPLAYS (ILI9341 x2 via SPI)

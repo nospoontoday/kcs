@@ -5,9 +5,9 @@
 #include "hal/Hal.h"
 
 static ChargingStation stations[NUM_STATIONS] = {
-    {0, LED_STATION_1_PIN, MOSFET_STATION_1_PIN, 0, AVAILABLE, 0, false},
-    {1, LED_STATION_2_PIN, MOSFET_STATION_2_PIN, 0, AVAILABLE, 0, false},
-    {2, LED_STATION_3_PIN, MOSFET_STATION_3_PIN, 0, AVAILABLE, 0, false}
+    {0, LED_STATION_1_PIN, RELAY_STATION_1_PIN, 0, AVAILABLE, 0, false},
+    {1, LED_STATION_2_PIN, RELAY_STATION_2_PIN, 0, AVAILABLE, 0, false},
+    {2, LED_STATION_3_PIN, RELAY_STATION_3_PIN, 0, AVAILABLE, 0, false}
 };
 
 static int selectedStation = -1;
@@ -123,19 +123,20 @@ void initializeStations() {
         stations[i].state = AVAILABLE;
         stations[i].stateEnteredAt = 0;
         stations[i].powerEnabled = false;
-        PowerDriver::begin(stations[i].mosfetPin);
+        PowerDriver::begin(stations[i].relayPin);
+        PowerDriver::disable(stations[i].relayPin);
     }
     selectedStation = -1;
 }
 
 void enablePort(int stationIndex) {
     stations[stationIndex].powerEnabled = true;
-    PowerDriver::enable(stations[stationIndex].mosfetPin);
+    PowerDriver::enable(stations[stationIndex].relayPin);
 }
 
 void disablePort(int stationIndex) {
     stations[stationIndex].powerEnabled = false;
-    PowerDriver::disable(stations[stationIndex].mosfetPin);
+    PowerDriver::disable(stations[stationIndex].relayPin);
 }
 
 bool isEnabled(int stationIndex) {

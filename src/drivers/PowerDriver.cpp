@@ -6,9 +6,9 @@ void PowerDriver::begin(int pin) {
 }
 
 void PowerDriver::enable(int pin) {
-    Hal::digitalWrite(pin, Hal::High);
+    Hal::digitalWrite(pin, Hal::Low);  // active-low relay: LOW = relay ON
 }
 
 void PowerDriver::disable(int pin) {
-    Hal::digitalWrite(pin, Hal::Low);
+    Hal::digitalWrite(pin, Hal::High);  // active-low relay: HIGH = relay OFF
 }

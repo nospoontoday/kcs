@@ -12,7 +12,7 @@ enum StationState {
 struct ChargingStation {
     int id;
     int ledPin;
-    int mosfetPin;
+    int relayPin;
     int remainingSeconds;
     StationState state;
     unsigned long stateEnteredAt;
