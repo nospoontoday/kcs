@@ -41,10 +41,10 @@ enum class PacketType : uint8_t {
 struct PacketHeader {
     uint8_t     protocolVersion;
     PacketType  type;
-    DeviceId    sourceId;       // Device that sent this packet
-    DeviceId    destinationId;  // Device this packet is intended for
-    uint8_t     payloadSize;    // Bytes following this header
-};
+    DeviceId    sourceId;
+    DeviceId    destinationId;
+    uint8_t     payloadSize;
+} __attribute__((packed));
 
 // ============================================================================
 // HOURGLASS -> CABINET PACKETS
@@ -55,31 +55,31 @@ struct PacketHeader {
 struct StationStatusPacket {
     uint8_t       stationIndex;
     StationState  state;
-    uint16_t      remainingTime;  // Seconds remaining
-    uint8_t       batteryLevel;   // 0-100 %
-};
+    uint16_t      remainingTime;
+    uint8_t       batteryLevel;
+} __attribute__((packed));
 
 // Keepalive — hourglass requests acknowledgment with its uptime.
 struct HeartbeatPacket {
-    uint32_t uptimeMs;  // Hourglass uptime in milliseconds
-};
+    uint32_t uptimeMs;
+} __attribute__((packed));
 
 // Hourglass was flipped (for activity tracking / charging bonus).
 struct FlipEventPacket {
     uint8_t stationIndex;
-    uint8_t flipCount;  // Total flips since session started
-};
+    uint8_t flipCount;
+} __attribute__((packed));
 
 // Battery below safe threshold — cabinet should warn user.
 struct LowBatteryPacket {
-    uint8_t batteryLevel;  // Current level 0-100 %
-};
+    uint8_t batteryLevel;
+} __attribute__((packed));
 
 // Hourglass encountered an error — cabinet should update station state.
 struct ErrorReportPacket {
     uint8_t stationIndex;
-    uint8_t errorCode;  // Error-specific code for diagnostics
-};
+    uint8_t errorCode;
+} __attribute__((packed));
 
 // ============================================================================
 // CABINET -> HOURGLASS PACKETS
@@ -89,33 +89,33 @@ struct ErrorReportPacket {
 // Sent periodically or on state change. Sequence number enables gap detection.
 struct StationPacket {
     uint8_t  stationId;
-    uint8_t  portState;        // StationState cast to uint8_t
+    uint8_t  portState;
     uint16_t remainingSeconds;
-    uint8_t  sequenceNumber;   // Per-station counter, wraps at 255
-};
+    uint8_t  sequenceNumber;
+} __attribute__((packed));
 
 // Cabinet acknowledges heartbeat and shares its own uptime.
 // Hourglass uses this to confirm the link is alive.
 struct HeartbeatAckPacket {
-    uint32_t uptimeMs;  // Cabinet uptime in milliseconds
-};
+    uint32_t uptimeMs;
+} __attribute__((packed));
 
 // Cabinet tells hourglass to begin charging.
 struct StartChargingPacket {
     uint8_t  stationIndex;
-    uint16_t durationSeconds;  // Session duration
-};
+    uint16_t durationSeconds;
+} __attribute__((packed));
 
 // Cabinet tells hourglass to stop charging immediately.
 struct StopChargingPacket {
     uint8_t stationIndex;
-};
+} __attribute__((packed));
 
 // Cabinet synchronizes remaining time to hourglass.
 struct TimeSyncPacket {
     uint8_t  stationIndex;
-    uint16_t remainingTime;  // Updated seconds remaining
-};
+    uint16_t remainingTime;
+} __attribute__((packed));
 
 // ============================================================================
 // CHARGING STATION STRUCTURE

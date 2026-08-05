@@ -15,6 +15,7 @@ constexpr unsigned long BUTTON_DEBOUNCE_MS   = 50;
 // COIN ACCEPTOR
 // ============================================================================
 constexpr unsigned long COIN_PULSE_TIMEOUT_MS = 200;
+constexpr unsigned long COIN_PULSE_DEBOUNCE_US = 20000;  // filter contact bounce
 
 // ============================================================================
 // FAULT DETECTION TIMEOUTS

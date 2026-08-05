@@ -6,8 +6,14 @@
 static CoinDriver* activeInstance = nullptr;
 
 volatile int CoinDriver::isrPulseCount = 0;
+volatile unsigned long CoinDriver::lastPulseMicros = 0;
 
 void IRAM_ATTR CoinDriver::coinISR() {
+    unsigned long now = micros();
+    if (now - lastPulseMicros < COIN_PULSE_DEBOUNCE_US) {
+        return;  // ignore contact bounce
+    }
+    lastPulseMicros = now;
     isrPulseCount++;
 }
 
@@ -18,6 +24,7 @@ void CoinDriver::begin() {
     powerOnTime = 0;
     completedPayment = {0, 0};
     isrPulseCount = 0;
+    lastPulseMicros = 0;
     activeInstance = this;
 }
 

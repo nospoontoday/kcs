@@ -92,6 +92,12 @@ void Application::begin() {
     }, 100);
 
     scheduler.add([this]() {
+        for (int i = 0; i < NUM_STATIONS; ++i) {
+            commManager.sendStationStatus(i);
+        }
+    }, TICK_INTERVAL_MS);
+
+    scheduler.add([this]() {
         outputManager.update(Hal::millis(),
             getStations(), NUM_STATIONS, getSelectedStation());
         healthHeartbeat(healthOutputMgr);

@@ -32,5 +32,6 @@ private:
     Payment completedPayment;
 
     static volatile int isrPulseCount;
+    static volatile unsigned long lastPulseMicros;
     static void IRAM_ATTR coinISR();
 };
