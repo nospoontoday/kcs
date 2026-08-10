@@ -98,6 +98,8 @@ void CommunicationManager::update(unsigned long currentMillis) {
 bool CommunicationManager::sendStationStatus(int stationIndex) {
     DeviceId target = getHourglassForStation(stationIndex);
     if (target == UNPAIRED_ID) {
+        Serial.print("[Comm] no hourglass at station=");
+        Serial.println(stationIndex);
         return false;
     }
 

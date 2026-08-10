@@ -17,13 +17,20 @@ struct RxFrame {
 static RxFrame        s_rxRing[RX_RING_SIZE];
 static volatile int   s_rxHead = 0;
 static int            s_rxTail = 0;
+static volatile int   s_rxDropped = 0;
 
 // ============================================================================
 // ESP-NOW callbacks (free functions)
 // ============================================================================
 static void onSend(const uint8_t* mac_addr, esp_now_send_status_t status) {
-    (void)mac_addr;
-    (void)status;
+    if (status == ESP_NOW_SEND_FAIL) {
+        Serial.print("[ESP-NOW] Send FAIL to ");
+        for (int b = 0; b < 6; ++b) {
+            if (b) Serial.print(':');
+            Serial.print(mac_addr[b], HEX);
+        }
+        Serial.println();
+    }
 }
 
 static void onRecv(const uint8_t* mac, const uint8_t* data, int len) {
@@ -34,6 +41,8 @@ static void onRecv(const uint8_t* mac, const uint8_t* data, int len) {
         memcpy(s_rxRing[s_rxHead].data, data, copyLen);
         memcpy(s_rxRing[s_rxHead].sourceMac, mac, 6);
         s_rxHead = next;
+    } else {
+        s_rxDropped++;
     }
 }
 
@@ -106,6 +115,14 @@ bool EspNowDriver::send(DeviceId destinationId, const uint8_t* data, uint8_t len
 }
 
 bool EspNowDriver::receive(uint8_t* buffer, uint8_t maxLength, uint8_t* actualLength, DeviceId* sourceId) {
+    if (s_rxDropped > 0) {
+        noInterrupts();
+        int dropped = s_rxDropped;
+        s_rxDropped = 0;
+        interrupts();
+        Serial.print("[ESP-NOW] RX ring overflow, dropped ");
+        Serial.println(dropped);
+    }
     if (s_rxTail == s_rxHead) {
         *actualLength = 0;
         *sourceId = UNPAIRED_ID;

@@ -16,22 +16,10 @@ constexpr uint8_t ESP_NOW_CHANNEL = 1;
 // To find a board's MAC, upload and run:
 //   Serial.println(WiFi.macAddress());
 //
-// On the cabinet build, peers are the hourglasses.
-// On the hourglass build, the sole peer is the cabinet.
+// The hourglass firmware (separate project) expects id=1 to have the MAC below
+// and prints a warning if its own MAC differs — update this table to match the
+// real hourglass MAC if needed.
 // ============================================================================
-
-#ifdef HOURGLASS_FIRMWARE
-
-// === HOURLGLASS CONFIGURATION === //
-constexpr DeviceId HOURGLASS_SELF_ID = 1;
-
-static constexpr DeviceId PEER_IDS[] = { CABINET_ID };
-static constexpr uint8_t  PEER_MACS[][6] = {
-    {0x8C, 0x94, 0xDF, 0x47, 0xEE, 0xB8},  // Cabinet MAC
-};
-constexpr int NUM_PEERS = sizeof(PEER_IDS) / sizeof(PEER_IDS[0]);
-
-#else
 
 // === CABINET CONFIGURATION ===
 static constexpr DeviceId PEER_IDS[] = {
@@ -55,5 +43,3 @@ static constexpr uint8_t  PEER_MACS[][6] = {
     {0x00, 0x00, 0x00, 0x00, 0x00, 0x00},  // Hourglass 8 (unused)
 };
 constexpr int NUM_PEERS = sizeof(PEER_IDS) / sizeof(PEER_IDS[0]);
-
-#endif
